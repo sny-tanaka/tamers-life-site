@@ -1,7 +1,8 @@
-# tamers-life-privacy
+# tamers-life-site
 
-テイマーズライフのプライバシーポリシーを公開するためのリポジトリです。
-Privacy policy for Tamer's Life.
+テイマーズライフの公式ページ（GitHub Pages）。製品紹介・プライバシーポリシー・サポート。
+Official site for Tamer's Life.
 
-- 日本語: https://sny-tanaka.github.io/tamers-life-privacy/
-- English: https://sny-tanaka.github.io/tamers-life-privacy/en.html
+- https://sny-tanaka.github.io/tamers-life-site/
+- プライバシーポリシー: /privacy/ （英語 /privacy/en.html）
+- サポート: /support/ （英語 /support/en.html）
