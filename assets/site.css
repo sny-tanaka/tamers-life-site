@@ -100,6 +100,15 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--vermilion); out
 .demo-panel p { margin: 0; color: var(--muted); font-size: 12px; line-height: 2; }
 .demo-facts { margin: 16px 0 0; padding-left: 1.2em; color: var(--muted); font-size: 11px; line-height: 2; }
 .demo-entries { display: grid; gap: 9px; align-content: center; }
+a.entry-card:hover { border-color: var(--gold); }
+.test-guide { margin-top: 18px; padding: 23px; border: 1px solid var(--line); background: #f7f0e3; scroll-margin-top: 76px; }
+.test-guide h3 { margin: 0 0 8px; font: 600 23px/1.5 var(--serif); }
+.test-guide p { margin: 0; color: var(--muted); font-size: 13px; line-height: 2; }
+.test-steps { display: grid; gap: 14px; margin: 18px 0 0; padding-left: 1.4em; }
+.test-steps li strong, .test-steps li span { display: block; }
+.test-steps li span { color: var(--muted); font-size: 12px; line-height: 1.9; }
+.test-steps .button { margin-top: 8px; }
+.test-guide a:not(.button) { overflow-wrap: anywhere; }
 .entry-card { min-height: 63px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 15px; border: 1px solid var(--line); background: var(--paper-bright); color: var(--ink); font: inherit; text-align: left; text-decoration: none; }
 .entry-card strong { font: 600 14px var(--serif); }
 .entry-card span { color: var(--muted); font-size: 10px; }

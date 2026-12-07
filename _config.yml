@@ -2,3 +2,6 @@ title: テイマーズライフ
 url: https://sny-tanaka.github.io
 baseurl: /tamers-life-site
 markdown: kramdown
+# Android 体験版のクローズドテスト（募集を終えたら、ページの #android-test の段ごと直す）
+android_test_group: https://groups.google.com/g/tamerslife-demo-android-tester
+android_test_optin: https://play.google.com/apps/testing/com.tanashun.tamerslife.demo

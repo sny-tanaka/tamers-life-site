@@ -4,6 +4,5 @@ window.TAMERS_STORE_LINKS = Object.freeze({
   appStore: "",
   googlePlay: "",
   steamDemo: "",
-  testFlight: "",
-  googlePlayDemo: ""
+  testFlight: ""
 });

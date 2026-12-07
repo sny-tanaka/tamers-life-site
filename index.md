@@ -122,10 +122,25 @@ description: 季節が来なくなった山あいの村で、魔物と暮らす�
           <ul class="demo-facts"><li>体験版は無料です。</li><li>体験版のセーブデータは製品版に引き継げません。</li><li>体験版に実績はありません。</li></ul>
         </div>
         <div class="demo-entries" aria-label="体験版の配信先">
-          <button class="entry-card" type="button" data-destination="googlePlayDemo" disabled><strong>Android</strong><span>Google Playの無料別アプリ・準備中</span></button>
+          <a class="entry-card" href="#android-test"><strong>Android</strong><span>テスター募集中・参加方法へ ↓</span></a>
           <button class="entry-card" type="button" data-destination="testFlight" disabled><strong>iPhone</strong><span>TestFlight・準備中</span></button>
           <button class="entry-card" type="button" data-destination="steamDemo" disabled><strong>Steam</strong><span>体験版予定・未登録</span></button>
         </div>
+      </div>
+    
+      <div class="test-guide" id="android-test">
+        <h3>Android 版テスター募集中</h3>
+        <p>Google Play のクローズドテストとして、体験版を無料で先に遊べます。Android のスマホと Google アカウントが必要です。次の順に進めてください。</p>
+        <ol class="test-steps">
+          <li><strong>Google グループに参加する</strong><span>Google Play で使っているアカウントで参加してください。</span><a class="button button-primary" href="{{ site.android_test_group }}">グループを開く</a></li>
+          <li><strong>テストに参加する</strong><span>同じアカウントで開き、「テスターになる」を押します。</span><a class="button button-primary" href="{{ site.android_test_optin }}">テスト参加ページを開く</a></li>
+          <li><strong>インストールする</strong><span>テスト参加ページの Google Play へのリンクから入れます。</span></li>
+        </ol>
+        <ul class="demo-facts">
+          <li>お願い: 参加してから 14 日間は、テストから抜けず、アプリを入れたままにしてください。</li>
+          <li>お住まいの国・地域によっては参加できないことがあります。</li>
+          <li>感想・不具合・参加できないときは <a href="mailto:tamerslife-inquiry@googlegroups.com">tamerslife-inquiry@googlegroups.com</a> へ。</li>
+        </ul>
       </div>
     </div>
   </section>

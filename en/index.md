@@ -72,7 +72,22 @@ description: Live with monsters in a mountain village where the seasons stopped 
   <section class="section demo" id="demo" aria-labelledby="demo-heading">
     <div class="section-inner"><div class="section-heading"><p class="section-index">05　FREE DEMO</p><h2>Start with the free demo.</h2></div>
       <div class="demo-panel"><div><span class="demo-badge">FREE DEMO</span><h3>A story through spring, then a life<br>in a dream of endless spring.</h3><p>In the demo-only Flower Dream, try changing jobs, breeding monsters, ranch life, and the Flower Festival.</p><ul class="demo-facts"><li>The demo is free.</li><li>Demo save data cannot be carried over to the full game.</li><li>The demo has no achievements.</li></ul></div>
-        <div class="demo-entries" aria-label="Demo platforms"><button class="entry-card" type="button" data-destination="googlePlayDemo" disabled><strong>Android</strong><span>Free Google Play app · Coming soon</span></button><button class="entry-card" type="button" data-destination="testFlight" disabled><strong>iPhone</strong><span>TestFlight · Coming soon</span></button><button class="entry-card" type="button" data-destination="steamDemo" disabled><strong>Steam</strong><span>Demo planned · Not listed yet</span></button></div>
+        <div class="demo-entries" aria-label="Demo platforms"><a class="entry-card" href="#android-test"><strong>Android</strong><span>Testers wanted · How to join ↓</span></a><button class="entry-card" type="button" data-destination="testFlight" disabled><strong>iPhone</strong><span>TestFlight · Coming soon</span></button><button class="entry-card" type="button" data-destination="steamDemo" disabled><strong>Steam</strong><span>Demo planned · Not listed yet</span></button></div>
+      </div>
+    
+      <div class="test-guide" id="android-test">
+        <h3>Android testers wanted</h3>
+        <p>Play the demo early and free through a Google Play closed test. You need an Android phone and a Google account. Please follow these steps in order.</p>
+        <ol class="test-steps">
+          <li><strong>Join the Google Group</strong><span>Use the same account you use for Google Play.</span><a class="button button-primary" href="{{ site.android_test_group }}">Open the group</a></li>
+          <li><strong>Join the test</strong><span>Open this page with the same account and choose "Become a tester".</span><a class="button button-primary" href="{{ site.android_test_optin }}">Open the test page</a></li>
+          <li><strong>Install</strong><span>Follow the Google Play link on the test page.</span></li>
+        </ol>
+        <ul class="demo-facts">
+          <li>Please stay in the test and keep the app installed for 14 days after joining.</li>
+          <li>The test may not be available in your country or region.</li>
+          <li>Feedback, bugs, or trouble joining: <a href="mailto:tamerslife-inquiry@googlegroups.com">tamerslife-inquiry@googlegroups.com</a></li>
+        </ul>
       </div>
     </div>
   </section>
