@@ -1,4 +1,25 @@
 (() => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("has-motion");
+    const revealTargets = document.querySelectorAll(
+      ".section-heading, .pillar-card, .day-step, .shot-button, .season-card, .demo-panel, .test-guide, .device-item, .store-card",
+    );
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        currentObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.14, rootMargin: "0px 0px -36px 0px" });
+
+    revealTargets.forEach((target, index) => {
+      target.classList.add("scroll-reveal");
+      target.style.setProperty("--reveal-delay", `${Math.min(index % 4, 3) * 90}ms`);
+      observer.observe(target);
+    });
+  }
+
   const links = window.TAMERS_STORE_LINKS || {};
   document.querySelectorAll("[data-destination]").forEach((button) => {
     const url = links[button.dataset.destination];
