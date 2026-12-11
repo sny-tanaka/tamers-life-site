@@ -3,7 +3,7 @@
   if (!reduceMotion && "IntersectionObserver" in window) {
     document.documentElement.classList.add("has-motion");
     const revealTargets = document.querySelectorAll(
-      ".section-heading, .fact-strip, .feature, .day-stop, .gallery-grid, .compare, .demo-panel, .test-guide, .device-list, .language-facts, .store-grid",
+      ".section-heading, .fact-strip, .trailer-frame, .feature, .day-stop, .gallery-grid, .compare, .demo-panel, .test-guide, .device-list, .language-facts, .store-grid",
     );
     const observer = new IntersectionObserver((entries, currentObserver) => {
       entries.forEach((entry) => {
@@ -32,6 +32,35 @@
     anchor.href = url;
     anchor.innerHTML = button.innerHTML;
     button.replaceWith(anchor);
+  });
+
+  // トレイラー。押されるまで動画は読み込まない。押したら音つきで再生する。
+  document.querySelectorAll("[data-trailer]").forEach((frame) => {
+    const button = frame.querySelector(".trailer-play");
+    const poster = frame.querySelector(".trailer-poster");
+    const note = frame.parentElement.querySelector(".trailer-note");
+    if (!button || !frame.dataset.src) return;
+    button.addEventListener("click", () => {
+      const video = document.createElement("video");
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      if (frame.dataset.label) video.setAttribute("aria-label", frame.dataset.label);
+      if (poster) video.poster = poster.currentSrc || poster.src;
+      video.addEventListener("error", () => {
+        video.remove();
+        button.hidden = false;
+        frame.classList.remove("is-playing");
+        if (note && frame.dataset.error) note.textContent = frame.dataset.error;
+      }, { once: true });
+      video.src = frame.dataset.src;
+      button.hidden = true;
+      frame.classList.add("is-playing");
+      frame.append(video);
+      const started = video.play();
+      if (started && typeof started.catch === "function") started.catch(() => {});
+      video.focus({ preventScroll: true });
+    });
   });
 
   // 灰色の村と春の村の見比べ。つまみの位置を --pos に入れる。
