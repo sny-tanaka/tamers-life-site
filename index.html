@@ -21,24 +21,32 @@
   <meta property="og:locale" content="ja_JP">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap">
   <link rel="stylesheet" href="assets/site.css">
   <script defer src="assets/store-links.js"></script>
   <script defer src="assets/site.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main">本文へ移動</a>
 <header class="site-header">
   <a class="header-name" href="#top">テイマーズライフ</a>
+  <nav class="header-nav" aria-label="ページ内">
+    <a href="#game">ゲーム</a><a href="#screenshots">スクリーンショット</a><a href="#demo">体験版</a>
+  </nav>
   <nav class="language-switch" aria-label="言語">
     <span aria-current="page">日本語</span><a lang="en" hreflang="en" href="en/">English</a>
   </nav>
 </header>
 <main id="main">
   <section class="hero" id="top" aria-labelledby="hero-heading">
-    <picture>
-      <source media="(max-width: 699px)" srcset="assets/title-art-small.webp" type="image/webp">
-      <source srcset="assets/title-art.webp" type="image/webp">
+    <picture class="hero-picture">
+      <source media="(max-width: 699px)" srcset="assets/title-art-portrait.webp" type="image/webp" width="1080" height="1495">
+      <source srcset="assets/title-art.webp" type="image/webp" width="1920" height="1080">
       <img class="hero-art" src="assets/source/title-art.png" width="3840" height="2160" alt="四季の色を枝に宿す大樹と、旅人と魔物が立つこもれび村" fetchpriority="high">
     </picture>
+    <div class="hero-petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="hero-content">
       <p class="hero-kicker">のんびり和風のモンスター育成RPG</p>
       <img class="hero-logo" src="assets/logo.webp" width="960" height="480" alt="テイマーズライフ">
@@ -52,6 +60,24 @@
     </div>
   </section>
 
+  <section class="section trailer" id="trailer" aria-label="トレイラー">
+    <div class="section-inner">
+      <ul class="fact-strip">
+        <li><strong>300<small>種</small></strong><span>仲間にできる魔物</span></li>
+        <li><strong>1人用</strong><span>オフライン</span></li>
+        <li><strong>広告なし</strong><span>アプリ内課金なし</span></li>
+        <li><strong>日本語<small>・</small>English</strong><span>言語</span></li>
+      </ul>
+      <p class="section-index">TRAILER</p>
+      <div class="trailer-frame" data-trailer data-src="assets/video/trailer_steam_v3_720p.mp4" data-label="トレイラー" data-error="動画を読み込めませんでした。">
+        <img class="trailer-poster" src="assets/video/trailer-poster.webp" width="1280" height="720" alt="" loading="lazy">
+        <button class="trailer-play" type="button" aria-label="トレイラーを再生する（音が出ます）"><span class="trailer-play-icon" aria-hidden="true"></span><span class="trailer-play-text">トレイラーを見る</span></button>
+        <noscript><video controls preload="none" poster="assets/video/trailer-poster.webp" src="assets/video/trailer_steam_v3_720p.mp4" aria-label="トレイラー"></video></noscript>
+      </div>
+      <p class="trailer-note">再生すると音が出ます。</p>
+    </div>
+  </section>
+
   <section class="section pillars" id="game" aria-labelledby="game-heading">
     <div class="section-inner">
       <div class="section-heading">
@@ -59,33 +85,32 @@
         <h2 id="game-heading">仲間との暮らしが、冒険につながる。</h2>
         <p class="section-lede">山あいのこもれび村を拠点に、魔物と出会い、育て、季節を取り戻す旅へ。</p>
       </div>
-      <div class="pillar-grid">
-        <article class="pillar-card">
-          <img class="pillar-image" src="assets/scenes/07_bell-thumb.webp" width="960" height="540" alt="戦いで弱らせた魔物に、仲間になるよう鈴を鳴らす場面" loading="lazy">
-          <div class="pillar-body"><p class="pillar-number">01 / ENCOUNTER</p><h3>魔物を仲間に、300種。</h3><p>戦って弱らせ、鈴の音で仲間に。出会った魔物には好きな呼び名を付けられます。</p></div>
+      <div class="feature-list">
+        <article class="feature">
+          <figure class="feature-shot"><img src="assets/scenes/07_bell-thumb.webp" srcset="assets/scenes/07_bell-thumb.webp 960w, assets/scenes/07_bell.webp 1920w" sizes="(min-width: 900px) 640px, 92vw" width="960" height="540" alt="戦いで弱らせた魔物に、仲間になるよう鈴を鳴らす場面" loading="lazy"></figure>
+          <div class="feature-body"><p class="feature-number">01 / ENCOUNTER</p><h3>魔物を仲間に、300種。</h3><p>戦って弱らせ、鈴の音で仲間に。出会った魔物には好きな呼び名を付けられます。</p></div>
         </article>
-        <article class="pillar-card">
-          <img class="pillar-image" src="assets/scenes/04_farm-thumb.webp" width="960" height="540" alt="水路と作物のある畑。魔物が持ち場で働く村の農場" loading="lazy">
-          <div class="pillar-body"><p class="pillar-number">02 / RANCH LIFE</p><h3>牧場と畑で、魔物が働く。</h3><p>畑や小屋、鉱山など、魔物に得意な持ち場を任せて暮らしを育てます。</p></div>
+        <article class="feature">
+          <figure class="feature-shot"><img src="assets/scenes/04_farm-thumb.webp" srcset="assets/scenes/04_farm-thumb.webp 960w, assets/scenes/04_farm.webp 1920w" sizes="(min-width: 900px) 640px, 92vw" width="960" height="540" alt="水路と作物のある畑。魔物が持ち場で働く村の農場" loading="lazy"></figure>
+          <div class="feature-body"><p class="feature-number">02 / RANCH LIFE</p><h3>牧場と畑で、魔物が働く。</h3><p>畑や小屋、鉱山など、魔物に得意な持ち場を任せて暮らしを育てます。</p></div>
         </article>
-        <article class="pillar-card">
-          <img class="pillar-image" src="assets/scenes/03_altar-thumb.webp" width="960" height="540" alt="祭壇で二匹の魔物を配合し、生まれる魔物を見る画面" loading="lazy">
-          <div class="pillar-body"><p class="pillar-number">03 / BREEDING</p><h3>祭壇で配合し、新しい仲間へ。</h3><p>二匹の魔物から、新しい魔物が生まれます。出会いを重ねて図鑑を埋めよう。</p></div>
+        <article class="feature">
+          <figure class="feature-shot"><img src="assets/scenes/03_altar-thumb.webp" srcset="assets/scenes/03_altar-thumb.webp 960w, assets/scenes/03_altar.webp 1920w" sizes="(min-width: 900px) 640px, 92vw" width="960" height="540" alt="祭壇で二匹の魔物を配合し、生まれる魔物を見る画面" loading="lazy"></figure>
+          <div class="feature-body"><p class="feature-number">03 / BREEDING</p><h3>祭壇で配合し、新しい仲間へ。</h3><p>二匹の魔物から、新しい魔物が生まれます。出会いを重ねて図鑑を埋めよう。</p></div>
         </article>
       </div>
     </div>
+    <div class="parade" aria-hidden="true"><i></i></div>
   </section>
 
   <section class="section daily" aria-labelledby="daily-heading">
     <div class="section-inner">
       <div class="section-heading"><p class="section-index">02　A DAY IN KOMOREBI</p><h2 id="daily-heading">牧場から冒険へ。いつもの一日。</h2><p class="section-lede">朝に決めた仕事が、夜の帰りを待っています。</p></div>
-      <div class="day-flow" aria-label="朝から夜への一日の流れ">
-        <div class="day-step"><span class="day-symbol" aria-hidden="true">朝</span><div><small>MORNING</small><strong>牧場の仕事を決める</strong></div></div>
-        <span class="flow-arrow" aria-hidden="true">→</span>
-        <div class="day-step"><span class="day-symbol" aria-hidden="true">昼</span><div><small>DAY</small><strong>仲間と冒険へ出かける</strong></div></div>
-        <span class="flow-arrow" aria-hidden="true">→</span>
-        <div class="day-step"><span class="day-symbol" aria-hidden="true">夜</span><div><small>NIGHT</small><strong>村へ帰り、眠って次の朝へ</strong></div></div>
-      </div>
+      <ol class="day-route" aria-label="朝から夜への一日の流れ">
+        <li class="day-stop"><span class="day-seal" aria-hidden="true">朝</span><small>MORNING</small><strong>牧場の仕事を決める</strong></li>
+        <li class="day-stop"><span class="day-seal" aria-hidden="true">昼</span><small>DAY</small><strong>仲間と冒険へ出かける</strong></li>
+        <li class="day-stop"><span class="day-seal" aria-hidden="true">夜</span><small>NIGHT</small><strong>村へ帰り、眠って次の朝へ</strong></li>
+      </ol>
     </div>
   </section>
 
@@ -94,28 +119,28 @@
       <div class="section-heading"><p class="section-index">03　SCREENSHOTS</p><h2 id="gallery-heading">こもれび村で待つ、仲間と景色。</h2><p class="section-lede">画像を選ぶと大きく表示します。</p></div>
       <div class="gallery-grid">
         <button class="shot-button" type="button" data-shot data-full="assets/scenes/01_spring-village.webp" data-alt="春のこもれび村。主人公と仲間の魔物が大樹のそばに立つ。" data-caption="春のこもれび村" aria-label="春のこもれび村のスクリーンショットを拡大">
-          <img src="assets/scenes/01_spring-village-thumb.webp" width="960" height="540" alt="春のこもれび村。主人公と仲間の魔物が大樹のそばに立つ。" loading="lazy"><span class="shot-label"><span>春の村</span><span aria-hidden="true">＋</span></span>
+          <img src="assets/scenes/01_spring-village-thumb.webp" srcset="assets/scenes/01_spring-village-thumb.webp 960w, assets/scenes/01_spring-village.webp 1920w" sizes="(min-width: 700px) 50vw, 84vw" width="960" height="540" alt="春のこもれび村。主人公と仲間の魔物が大樹のそばに立つ。" loading="lazy"><span class="shot-label"><span>春の村</span><span aria-hidden="true">＋</span></span>
         </button>
         <button class="shot-button" type="button" data-shot data-full="assets/scenes/02_battle.webp" data-alt="仲間の魔物と野外の魔物が向き合う戦闘画面。" data-caption="仲間と挑む戦闘" aria-label="戦闘のスクリーンショットを拡大">
-          <img src="assets/scenes/02_battle-thumb.webp" width="960" height="540" alt="仲間の魔物と野外の魔物が向き合う戦闘画面。" loading="lazy"><span class="shot-label"><span>戦闘</span><span aria-hidden="true">＋</span></span>
+          <img src="assets/scenes/02_battle-thumb.webp" srcset="assets/scenes/02_battle-thumb.webp 960w, assets/scenes/02_battle.webp 1920w" sizes="(min-width: 700px) 50vw, 84vw" width="960" height="540" alt="仲間の魔物と野外の魔物が向き合う戦闘画面。" loading="lazy"><span class="shot-label"><span>戦闘</span><span aria-hidden="true">＋</span></span>
         </button>
         <button class="shot-button" type="button" data-shot data-full="assets/scenes/03_altar.webp" data-alt="契りの祭壇で二匹の魔物を配合し、生まれる魔物を見る画面。" data-caption="契りの祭壇" aria-label="祭壇のスクリーンショットを拡大">
-          <img src="assets/scenes/03_altar-thumb.webp" width="960" height="540" alt="契りの祭壇で二匹の魔物を配合し、生まれる魔物を見る画面。" loading="lazy"><span class="shot-label"><span>祭壇</span><span aria-hidden="true">＋</span></span>
+          <img src="assets/scenes/03_altar-thumb.webp" srcset="assets/scenes/03_altar-thumb.webp 960w, assets/scenes/03_altar.webp 1920w" sizes="(min-width: 700px) 33vw, 84vw" width="960" height="540" alt="契りの祭壇で二匹の魔物を配合し、生まれる魔物を見る画面。" loading="lazy"><span class="shot-label"><span>祭壇</span><span aria-hidden="true">＋</span></span>
         </button>
         <button class="shot-button" type="button" data-shot data-full="assets/scenes/04_farm.webp" data-alt="水路と作物のある畑を歩く、村の農場の画面。" data-caption="畑と農場" aria-label="畑のスクリーンショットを拡大">
-          <img src="assets/scenes/04_farm-thumb.webp" width="960" height="540" alt="水路と作物のある畑を歩く、村の農場の画面。" loading="lazy"><span class="shot-label"><span>畑</span><span aria-hidden="true">＋</span></span>
+          <img src="assets/scenes/04_farm-thumb.webp" srcset="assets/scenes/04_farm-thumb.webp 960w, assets/scenes/04_farm.webp 1920w" sizes="(min-width: 700px) 33vw, 84vw" width="960" height="540" alt="水路と作物のある畑を歩く、村の農場の画面。" loading="lazy"><span class="shot-label"><span>畑</span><span aria-hidden="true">＋</span></span>
         </button>
         <button class="shot-button" type="button" data-shot data-full="assets/scenes/05_dex.webp" data-alt="仲間にした魔物や出会った魔物が並ぶ図鑑の一覧。" data-caption="魔物の図鑑" aria-label="図鑑のスクリーンショットを拡大">
-          <img src="assets/scenes/05_dex-thumb.webp" width="960" height="540" alt="仲間にした魔物や出会った魔物が並ぶ図鑑の一覧。" loading="lazy"><span class="shot-label"><span>図鑑</span><span aria-hidden="true">＋</span></span>
+          <img src="assets/scenes/05_dex-thumb.webp" srcset="assets/scenes/05_dex-thumb.webp 960w, assets/scenes/05_dex.webp 1920w" sizes="(min-width: 700px) 33vw, 84vw" width="960" height="540" alt="仲間にした魔物や出会った魔物が並ぶ図鑑の一覧。" loading="lazy"><span class="shot-label"><span>図鑑</span><span aria-hidden="true">＋</span></span>
         </button>
         <button class="shot-button" type="button" data-shot data-full="assets/scenes/06_gray-village.webp" data-alt="大樹も道も灰色に覆われた、季節が止まったこもれび村。" data-caption="灰色のこもれび村" aria-label="灰色の村のスクリーンショットを拡大">
-          <img src="assets/scenes/06_gray-village-thumb.webp" width="960" height="540" alt="大樹も道も灰色に覆われた、季節が止まったこもれび村。" loading="lazy"><span class="shot-label"><span>灰色の村</span><span aria-hidden="true">＋</span></span>
+          <img src="assets/scenes/06_gray-village-thumb.webp" srcset="assets/scenes/06_gray-village-thumb.webp 960w, assets/scenes/06_gray-village.webp 1920w" sizes="(min-width: 700px) 33vw, 84vw" width="960" height="540" alt="大樹も道も灰色に覆われた、季節が止まったこもれび村。" loading="lazy"><span class="shot-label"><span>灰色の村</span><span aria-hidden="true">＋</span></span>
         </button>
         <button class="shot-button" type="button" data-shot data-full="assets/scenes/07_bell.webp" data-alt="鈴の光が弱らせた野外の魔物に届く瞬間。" data-caption="鈴で魔物を仲間に" aria-label="鈴で仲間にする場面のスクリーンショットを拡大">
-          <img src="assets/scenes/07_bell-thumb.webp" width="960" height="540" alt="鈴の光が弱らせた野外の魔物に届く瞬間。" loading="lazy"><span class="shot-label"><span>鈴で仲間に</span><span aria-hidden="true">＋</span></span>
+          <img src="assets/scenes/07_bell-thumb.webp" srcset="assets/scenes/07_bell-thumb.webp 960w, assets/scenes/07_bell.webp 1920w" sizes="(min-width: 700px) 33vw, 84vw" width="960" height="540" alt="鈴の光が弱らせた野外の魔物に届く瞬間。" loading="lazy"><span class="shot-label"><span>鈴で仲間に</span><span aria-hidden="true">＋</span></span>
         </button>
         <button class="shot-button" type="button" data-shot data-full="assets/scenes/08_barn.webp" data-alt="小屋の持ち場に置かれた、連れや働く魔物たち。" data-caption="魔物のいる小屋" aria-label="小屋のスクリーンショットを拡大">
-          <img src="assets/scenes/08_barn-thumb.webp" width="960" height="540" alt="小屋の持ち場に置かれた、連れや働く魔物たち。" loading="lazy"><span class="shot-label"><span>小屋</span><span aria-hidden="true">＋</span></span>
+          <img src="assets/scenes/08_barn-thumb.webp" srcset="assets/scenes/08_barn-thumb.webp 960w, assets/scenes/08_barn.webp 1920w" sizes="(min-width: 700px) 33vw, 84vw" width="960" height="540" alt="小屋の持ち場に置かれた、連れや働く魔物たち。" loading="lazy"><span class="shot-label"><span>小屋</span><span aria-hidden="true">＋</span></span>
         </button>
       </div>
     </div>
@@ -124,11 +149,15 @@
   <section class="section seasons" aria-labelledby="seasons-heading">
     <div class="section-inner">
       <div class="section-heading"><p class="section-index">04　SEASONS RETURN</p><h2 id="seasons-heading">灰色の村に、春の色を。</h2><p class="section-lede">季節が来なくなったこもれび村。魔物と歩む日々が、止まった景色を少しずつ変えていきます。</p></div>
-      <div class="season-pair">
-        <figure class="season-card"><img src="assets/scenes/06_gray-village-thumb.webp" width="960" height="540" alt="灰色のこもれび村。大樹や家々が色を失っている。" loading="lazy"><figcaption class="season-label">季節を失った村</figcaption></figure>
-        <span class="season-arrow" aria-hidden="true">→</span>
-        <figure class="season-card"><img src="assets/scenes/01_spring-village-thumb.webp" width="960" height="540" alt="春のこもれび村。花の咲く道と色づいた大樹。" loading="lazy"><figcaption class="season-label">春の訪れた村</figcaption></figure>
+      <div class="compare" data-compare>
+        <img class="compare-after" src="assets/scenes/01_spring-village-thumb.webp" srcset="assets/scenes/01_spring-village-thumb.webp 960w, assets/scenes/01_spring-village.webp 1920w" sizes="(min-width: 1040px) 980px, 92vw" width="960" height="540" alt="春のこもれび村。花の咲く道と色づいた大樹。" loading="lazy">
+        <img class="compare-before" src="assets/scenes/06_gray-village-thumb.webp" srcset="assets/scenes/06_gray-village-thumb.webp 960w, assets/scenes/06_gray-village.webp 1920w" sizes="(min-width: 1040px) 980px, 92vw" width="960" height="540" alt="灰色のこもれび村。大樹や家々が色を失っている。" loading="lazy">
+        <span class="compare-tag compare-tag-before">季節を失った村</span>
+        <span class="compare-tag compare-tag-after">春の訪れた村</span>
+        <span class="compare-handle" aria-hidden="true"></span>
+        <input class="compare-range" type="range" min="0" max="100" step="0.1" value="50" aria-label="灰色の村と春の村を見比べる">
       </div>
+      <p class="compare-hint">つまみを左右に動かすと、二つの村を見比べられます。</p>
     </div>
   </section>
 
@@ -136,11 +165,14 @@
     <div class="section-inner">
       <div class="section-heading"><p class="section-index">05　FREE DEMO</p><h2 id="demo-heading">まずは無料体験版から。</h2></div>
       <div class="demo-panel">
-        <div>
+        <div class="demo-main">
           <span class="demo-badge">FREE DEMO</span>
-          <h3>春の章までの物語と、<br>ずっと春が続く夢の中の暮らし。</h3>
-          <p>体験版だけの「花の夢」では、転職・配合・牧場・花まつりを遊べます。</p>
-          <ul class="demo-facts"><li>体験版は無料です。</li><li>体験版のセーブデータは製品版に引き継げません。</li><li>体験版に実績はありません。</li></ul>
+          <h3>物語の序盤を、<br>無料で遊べます。</h3>
+          <ul class="demo-points">
+            <li>体験版をクリアしたあとは、転職や配合など、製品版の機能の一部も体験できます。</li>
+            <li>セーブデータは、同じ端末の製品版に引き継げます（クリアしたあとに進めた分は引き継げません）。</li>
+            <li>体験版に実績はありません。</li>
+          </ul>
         </div>
         <div class="demo-entries" aria-label="体験版の配信先">
           <a class="entry-card" href="#android-test"><strong>Android</strong><span>テスター募集中・参加方法へ ↓</span></a>
@@ -148,7 +180,7 @@
           <button class="entry-card" type="button" data-destination="steamDemo" disabled><strong>Steam</strong><span>体験版予定・未登録</span></button>
         </div>
       </div>
-    
+
       <div class="test-guide" id="android-test">
         <h3>Android 版テスター募集中</h3>
         <p>Google Play のクローズドテストとして、体験版を無料で先に遊べます。Android のスマホと Google アカウントが必要です。次の順に進めてください。</p>
@@ -168,7 +200,7 @@
 
   <section class="section devices" aria-labelledby="devices-heading">
     <div class="section-inner">
-      <div class="section-heading"><p class="section-index">06　PLATFORMS & LANGUAGES</p><h2 id="devices-heading">あなたの画面で、仲間との旅を。</h2><p class="section-lede">ひとりで遊ぶ、オフラインのモンスター育成RPGです。</p></div>
+      <div class="section-heading"><p class="section-index">06　PLATFORMS &amp; LANGUAGES</p><h2 id="devices-heading">あなたの画面で、仲間との旅を。</h2><p class="section-lede">ひとりで遊ぶ、オフラインのモンスター育成RPGです。</p></div>
       <ul class="device-list">
         <li class="device-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M10 18.5h4"></path></svg><span>iPhone</span></li>
         <li class="device-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="2"></rect><path d="M8 17h8"></path></svg><span>iPad</span></li>
@@ -182,12 +214,14 @@
 
   <section class="section stores" id="stores" aria-labelledby="stores-heading">
     <div class="section-inner">
+      <img class="closing-logo" src="assets/logo.webp" width="960" height="480" alt="" loading="lazy">
       <div class="section-heading"><p class="section-index">07　STORES</p><h2 id="stores-heading">ストアページは準備中です。</h2><p class="section-lede">テイマーズライフは開発中です。Steam・App Store・Google Playで配信予定です。</p></div>
       <div class="store-grid">
         <button class="store-card" type="button" data-destination="steam" disabled><strong>Steam</strong><span>準備中</span></button>
         <button class="store-card" type="button" data-destination="appStore" disabled><strong>App Store</strong><span>準備中</span></button>
         <button class="store-card" type="button" data-destination="googlePlay" disabled><strong>Google Play</strong><span>準備中</span></button>
       </div>
+      <p class="closing-action"><a class="button button-primary" href="#demo">無料体験版を見る</a></p>
     </div>
   </section>
 </main>

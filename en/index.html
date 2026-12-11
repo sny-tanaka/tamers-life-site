@@ -21,24 +21,32 @@
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="../assets/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap">
   <link rel="stylesheet" href="../assets/site.css">
   <script defer src="../assets/store-links.js"></script>
   <script defer src="../assets/site.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <a class="header-name" href="../">テイマーズライフ</a>
+  <nav class="header-nav" aria-label="On this page">
+    <a href="#game">The game</a><a href="#screenshots">Screenshots</a><a href="#demo">Demo</a>
+  </nav>
   <nav class="language-switch" aria-label="Language">
     <a lang="ja" hreflang="ja" href="../">日本語</a><span aria-current="page">English</span>
   </nav>
 </header>
 <main id="main">
   <section class="hero" id="top" aria-labelledby="hero-heading">
-    <picture>
-      <source media="(max-width: 699px)" srcset="../assets/title-art-small.webp" type="image/webp">
-      <source srcset="../assets/title-art.webp" type="image/webp">
+    <picture class="hero-picture">
+      <source media="(max-width: 699px)" srcset="../assets/title-art-portrait.webp" type="image/webp" width="1080" height="1495">
+      <source srcset="../assets/title-art.webp" type="image/webp" width="1920" height="1080">
       <img class="hero-art" src="../assets/source/title-art.png" width="3840" height="2160" alt="A traveler and a monster stand beneath the Great Tree, its branches carrying the colors of the seasons." fetchpriority="high">
     </picture>
+    <div class="hero-petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="hero-content">
       <p class="hero-kicker">COZY MONSTER RPG</p>
       <img class="hero-logo" src="../assets/logo.webp" width="960" height="480" alt="テイマーズライフ">
@@ -52,50 +60,127 @@
     </div>
   </section>
 
-  <section class="section pillars" id="game" aria-labelledby="game-heading">
+  <section class="section trailer" id="trailer" aria-label="Trailer">
     <div class="section-inner">
-      <div class="section-heading"><p class="section-index">01　THE GAME</p><h2 id="game-heading">Life with your companions leads to adventure.</h2><p class="section-lede">Make Komorebi Village your home, meet monsters, raise them, and set out to bring the seasons back.</p></div>
-      <div class="pillar-grid">
-        <article class="pillar-card"><img class="pillar-image" src="../assets/scenes/en/07_bell-thumb.webp" width="960" height="540" alt="Ringing a bell to befriend a weakened wild monster." loading="lazy"><div class="pillar-body"><p class="pillar-number">01 / ENCOUNTERS</p><h3>Make 300 kinds of monsters your friends.</h3><p>Weaken monsters in battle, then ring your bell to befriend them. Give each companion a name of your own.</p></div></article>
-        <article class="pillar-card"><img class="pillar-image" src="../assets/scenes/en/04_farm-thumb.webp" width="960" height="540" alt="A village farm with crops and a waterway, where monsters work at their posts." loading="lazy"><div class="pillar-body"><p class="pillar-number">02 / RANCH LIFE</p><h3>Let monsters work on your ranch and farm.</h3><p>Assign companions to fields, sheds, mines, and other posts that suit them.</p></div></article>
-        <article class="pillar-card"><img class="pillar-image" src="../assets/scenes/en/03_altar-thumb.webp" width="960" height="540" alt="Two parent monsters at the Altar, with the monster they can create." loading="lazy"><div class="pillar-body"><p class="pillar-number">03 / BREEDING</p><h3>Breed two monsters into a new companion.</h3><p>Bring two monsters to the Altar and welcome a new one into your life. Keep track of your encounters in the Monsterpedia.</p></div></article>
+      <ul class="fact-strip">
+        <li><strong>300</strong><span>kinds of monsters to befriend</span></li>
+        <li><strong>Single-player</strong><span>Offline</span></li>
+        <li><strong>No ads</strong><span>No in-app purchases</span></li>
+        <li><strong>日本語<small> · </small>English</strong><span>Languages</span></li>
+      </ul>
+      <p class="section-index">TRAILER</p>
+      <div class="trailer-frame" data-trailer data-src="../assets/video/trailer_steam_v3_720p.mp4" data-label="Trailer" data-error="The trailer could not be loaded.">
+        <img class="trailer-poster" src="../assets/video/trailer-poster.webp" width="1280" height="720" alt="" loading="lazy">
+        <button class="trailer-play" type="button" aria-label="Play the trailer (with sound)"><span class="trailer-play-icon" aria-hidden="true"></span><span class="trailer-play-text">Watch the trailer</span></button>
+        <noscript><video controls preload="none" poster="../assets/video/trailer-poster.webp" src="../assets/video/trailer_steam_v3_720p.mp4" aria-label="Trailer"></video></noscript>
       </div>
+      <p class="trailer-note">Playing the trailer turns on sound.</p>
     </div>
   </section>
 
+  <section class="section pillars" id="game" aria-labelledby="game-heading">
+    <div class="section-inner">
+      <div class="section-heading">
+        <p class="section-index">01　THE GAME</p>
+        <h2 id="game-heading">Life with your companions leads to adventure.</h2>
+        <p class="section-lede">Make Komorebi Village your home, meet monsters, raise them, and set out to bring the seasons back.</p>
+      </div>
+      <div class="feature-list">
+        <article class="feature">
+          <figure class="feature-shot"><img src="../assets/scenes/en/07_bell-thumb.webp" srcset="../assets/scenes/en/07_bell-thumb.webp 960w, ../assets/scenes/en/07_bell.webp 1920w" sizes="(min-width: 900px) 640px, 92vw" width="960" height="540" alt="Ringing a bell to befriend a weakened wild monster." loading="lazy"></figure>
+          <div class="feature-body"><p class="feature-number">01 / ENCOUNTERS</p><h3>Make 300 kinds of monsters your friends.</h3><p>Weaken monsters in battle, then ring your bell to befriend them. Give each companion a name of your own.</p></div>
+        </article>
+        <article class="feature">
+          <figure class="feature-shot"><img src="../assets/scenes/en/04_farm-thumb.webp" srcset="../assets/scenes/en/04_farm-thumb.webp 960w, ../assets/scenes/en/04_farm.webp 1920w" sizes="(min-width: 900px) 640px, 92vw" width="960" height="540" alt="A village farm with crops and a waterway, where monsters work at their posts." loading="lazy"></figure>
+          <div class="feature-body"><p class="feature-number">02 / RANCH LIFE</p><h3>Let monsters work on your ranch and farm.</h3><p>Assign companions to fields, sheds, mines, and other posts that suit them.</p></div>
+        </article>
+        <article class="feature">
+          <figure class="feature-shot"><img src="../assets/scenes/en/03_altar-thumb.webp" srcset="../assets/scenes/en/03_altar-thumb.webp 960w, ../assets/scenes/en/03_altar.webp 1920w" sizes="(min-width: 900px) 640px, 92vw" width="960" height="540" alt="Two parent monsters at the Altar, with the monster they can create." loading="lazy"></figure>
+          <div class="feature-body"><p class="feature-number">03 / BREEDING</p><h3>Breed two monsters into a new companion.</h3><p>Bring two monsters to the Altar and welcome a new one into your life. Keep track of your encounters in the Monsterpedia.</p></div>
+        </article>
+      </div>
+    </div>
+    <div class="parade" aria-hidden="true"><i></i></div>
+  </section>
+
   <section class="section daily" aria-labelledby="daily-heading">
-    <div class="section-inner"><div class="section-heading"><p class="section-index">02　A DAY IN KOMOREBI</p><h2>From the ranch to the road, every day.</h2><p class="section-lede">Set your companions' work in the morning, then see where the day takes you.</p></div>
-      <div class="day-flow" aria-label="A day from morning to night"><div class="day-step"><span class="day-symbol" aria-hidden="true">AM</span><div><small>MORNING</small><strong>Choose the ranch work</strong></div></div><span class="flow-arrow" aria-hidden="true">→</span><div class="day-step"><span class="day-symbol" aria-hidden="true">☀</span><div><small>DAY</small><strong>Head out on an adventure</strong></div></div><span class="flow-arrow" aria-hidden="true">→</span><div class="day-step"><span class="day-symbol" aria-hidden="true">PM</span><div><small>NIGHT</small><strong>Return to the village and sleep</strong></div></div></div>
+    <div class="section-inner">
+      <div class="section-heading"><p class="section-index">02　A DAY IN KOMOREBI</p><h2 id="daily-heading">From the ranch to the road, every day.</h2><p class="section-lede">Set your companions' work in the morning, then see where the day takes you.</p></div>
+      <ol class="day-route" aria-label="A day from morning to night">
+        <li class="day-stop"><span class="day-seal" aria-hidden="true">AM</span><small>MORNING</small><strong>Choose the ranch work</strong></li>
+        <li class="day-stop"><span class="day-seal" aria-hidden="true">☀</span><small>DAY</small><strong>Head out on an adventure</strong></li>
+        <li class="day-stop"><span class="day-seal" aria-hidden="true">PM</span><small>NIGHT</small><strong>Return to the village and sleep</strong></li>
+      </ol>
     </div>
   </section>
 
   <section class="section gallery" id="screenshots" aria-labelledby="gallery-heading">
-    <div class="section-inner"><div class="section-heading"><p class="section-index">03　SCREENSHOTS</p><h2>Meet your companions in Komorebi Village.</h2><p class="section-lede">Select an image to see it larger.</p></div>
+    <div class="section-inner">
+      <div class="section-heading"><p class="section-index">03　SCREENSHOTS</p><h2 id="gallery-heading">Meet your companions in Komorebi Village.</h2><p class="section-lede">Select an image to see it larger.</p></div>
       <div class="gallery-grid">
-        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/01_spring-village.webp" data-alt="Spring in Komorebi Village, where the hero and monster companions stand beside the Great Tree." data-caption="Spring in Komorebi Village" aria-label="Enlarge the spring village screenshot"><img src="../assets/scenes/en/01_spring-village-thumb.webp" width="960" height="540" alt="Spring in Komorebi Village, where the hero and monster companions stand beside the Great Tree." loading="lazy"><span class="shot-label"><span>Spring village</span><span aria-hidden="true">＋</span></span></button>
-        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/02_battle.webp" data-alt="Monsters from your party face wild monsters in battle." data-caption="Battle with your companions" aria-label="Enlarge the battle screenshot"><img src="../assets/scenes/en/02_battle-thumb.webp" width="960" height="540" alt="Monsters from your party face wild monsters in battle." loading="lazy"><span class="shot-label"><span>Battle</span><span aria-hidden="true">＋</span></span></button>
-        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/03_altar.webp" data-alt="The Altar shows which monster can be born from two parents." data-caption="The Altar" aria-label="Enlarge the Altar screenshot"><img src="../assets/scenes/en/03_altar-thumb.webp" width="960" height="540" alt="The Altar shows which monster can be born from two parents." loading="lazy"><span class="shot-label"><span>The Altar</span><span aria-hidden="true">＋</span></span></button>
-        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/04_farm.webp" data-alt="A village farm with crops and a waterway." data-caption="Farm and fields" aria-label="Enlarge the farm screenshot"><img src="../assets/scenes/en/04_farm-thumb.webp" width="960" height="540" alt="A village farm with crops and a waterway." loading="lazy"><span class="shot-label"><span>Farm</span><span aria-hidden="true">＋</span></span></button>
-        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/05_dex.webp" data-alt="The Monsterpedia lists monsters you have met and befriended." data-caption="The Monsterpedia" aria-label="Enlarge the Monsterpedia screenshot"><img src="../assets/scenes/en/05_dex-thumb.webp" width="960" height="540" alt="The Monsterpedia lists monsters you have met and befriended." loading="lazy"><span class="shot-label"><span>Monsterpedia</span><span aria-hidden="true">＋</span></span></button>
-        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/06_gray-village.webp" data-alt="Komorebi Village has turned gray, its Great Tree and houses without color." data-caption="Gray Komorebi Village" aria-label="Enlarge the gray village screenshot"><img src="../assets/scenes/en/06_gray-village-thumb.webp" width="960" height="540" alt="Komorebi Village has turned gray, its Great Tree and houses without color." loading="lazy"><span class="shot-label"><span>Gray village</span><span aria-hidden="true">＋</span></span></button>
-        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/07_bell.webp" data-alt="The bell's light reaches a weakened wild monster." data-caption="Befriend a monster with the bell" aria-label="Enlarge the bell screenshot"><img src="../assets/scenes/en/07_bell-thumb.webp" width="960" height="540" alt="The bell's light reaches a weakened wild monster." loading="lazy"><span class="shot-label"><span>The bell</span><span aria-hidden="true">＋</span></span></button>
-        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/08_barn.webp" data-alt="Monster companions in the shed, ready to follow or work at a post." data-caption="The shed" aria-label="Enlarge the shed screenshot"><img src="../assets/scenes/en/08_barn-thumb.webp" width="960" height="540" alt="Monster companions in the shed, ready to follow or work at a post." loading="lazy"><span class="shot-label"><span>The shed</span><span aria-hidden="true">＋</span></span></button>
+        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/01_spring-village.webp" data-alt="Spring in Komorebi Village, where the hero and monster companions stand beside the Great Tree." data-caption="Spring in Komorebi Village" aria-label="Enlarge the spring village screenshot">
+          <img src="../assets/scenes/en/01_spring-village-thumb.webp" srcset="../assets/scenes/en/01_spring-village-thumb.webp 960w, ../assets/scenes/en/01_spring-village.webp 1920w" sizes="(min-width: 700px) 50vw, 84vw" width="960" height="540" alt="Spring in Komorebi Village, where the hero and monster companions stand beside the Great Tree." loading="lazy"><span class="shot-label"><span>Spring village</span><span aria-hidden="true">＋</span></span>
+        </button>
+        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/02_battle.webp" data-alt="Monsters from your party face wild monsters in battle." data-caption="Battle with your companions" aria-label="Enlarge the battle screenshot">
+          <img src="../assets/scenes/en/02_battle-thumb.webp" srcset="../assets/scenes/en/02_battle-thumb.webp 960w, ../assets/scenes/en/02_battle.webp 1920w" sizes="(min-width: 700px) 50vw, 84vw" width="960" height="540" alt="Monsters from your party face wild monsters in battle." loading="lazy"><span class="shot-label"><span>Battle</span><span aria-hidden="true">＋</span></span>
+        </button>
+        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/03_altar.webp" data-alt="The Altar shows which monster can be born from two parents." data-caption="The Altar" aria-label="Enlarge the Altar screenshot">
+          <img src="../assets/scenes/en/03_altar-thumb.webp" srcset="../assets/scenes/en/03_altar-thumb.webp 960w, ../assets/scenes/en/03_altar.webp 1920w" sizes="(min-width: 700px) 33vw, 84vw" width="960" height="540" alt="The Altar shows which monster can be born from two parents." loading="lazy"><span class="shot-label"><span>The Altar</span><span aria-hidden="true">＋</span></span>
+        </button>
+        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/04_farm.webp" data-alt="A village farm with crops and a waterway." data-caption="Farm and fields" aria-label="Enlarge the farm screenshot">
+          <img src="../assets/scenes/en/04_farm-thumb.webp" srcset="../assets/scenes/en/04_farm-thumb.webp 960w, ../assets/scenes/en/04_farm.webp 1920w" sizes="(min-width: 700px) 33vw, 84vw" width="960" height="540" alt="A village farm with crops and a waterway." loading="lazy"><span class="shot-label"><span>Farm</span><span aria-hidden="true">＋</span></span>
+        </button>
+        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/05_dex.webp" data-alt="The Monsterpedia lists monsters you have met and befriended." data-caption="The Monsterpedia" aria-label="Enlarge the Monsterpedia screenshot">
+          <img src="../assets/scenes/en/05_dex-thumb.webp" srcset="../assets/scenes/en/05_dex-thumb.webp 960w, ../assets/scenes/en/05_dex.webp 1920w" sizes="(min-width: 700px) 33vw, 84vw" width="960" height="540" alt="The Monsterpedia lists monsters you have met and befriended." loading="lazy"><span class="shot-label"><span>Monsterpedia</span><span aria-hidden="true">＋</span></span>
+        </button>
+        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/06_gray-village.webp" data-alt="Komorebi Village has turned gray, its Great Tree and houses without color." data-caption="Gray Komorebi Village" aria-label="Enlarge the gray village screenshot">
+          <img src="../assets/scenes/en/06_gray-village-thumb.webp" srcset="../assets/scenes/en/06_gray-village-thumb.webp 960w, ../assets/scenes/en/06_gray-village.webp 1920w" sizes="(min-width: 700px) 33vw, 84vw" width="960" height="540" alt="Komorebi Village has turned gray, its Great Tree and houses without color." loading="lazy"><span class="shot-label"><span>Gray village</span><span aria-hidden="true">＋</span></span>
+        </button>
+        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/07_bell.webp" data-alt="The bell's light reaches a weakened wild monster." data-caption="Befriend a monster with the bell" aria-label="Enlarge the bell screenshot">
+          <img src="../assets/scenes/en/07_bell-thumb.webp" srcset="../assets/scenes/en/07_bell-thumb.webp 960w, ../assets/scenes/en/07_bell.webp 1920w" sizes="(min-width: 700px) 33vw, 84vw" width="960" height="540" alt="The bell's light reaches a weakened wild monster." loading="lazy"><span class="shot-label"><span>The bell</span><span aria-hidden="true">＋</span></span>
+        </button>
+        <button class="shot-button" type="button" data-shot data-full="../assets/scenes/en/08_barn.webp" data-alt="Monster companions in the shed, ready to follow or work at a post." data-caption="The shed" aria-label="Enlarge the shed screenshot">
+          <img src="../assets/scenes/en/08_barn-thumb.webp" srcset="../assets/scenes/en/08_barn-thumb.webp 960w, ../assets/scenes/en/08_barn.webp 1920w" sizes="(min-width: 700px) 33vw, 84vw" width="960" height="540" alt="Monster companions in the shed, ready to follow or work at a post." loading="lazy"><span class="shot-label"><span>The shed</span><span aria-hidden="true">＋</span></span>
+        </button>
       </div>
     </div>
   </section>
 
   <section class="section seasons" aria-labelledby="seasons-heading">
-    <div class="section-inner"><div class="section-heading"><p class="section-index">04　THE SEASONS RETURN</p><h2>Bring spring back to a gray village.</h2><p class="section-lede">The seasons stopped coming to Komorebi Village. Days spent with your companions begin to change the still landscape.</p></div>
-      <div class="season-pair"><figure class="season-card"><img src="../assets/scenes/en/06_gray-village-thumb.webp" width="960" height="540" alt="The gray village, where the Great Tree and houses have lost their color." loading="lazy"><figcaption class="season-label">A village without seasons</figcaption></figure><span class="season-arrow" aria-hidden="true">→</span><figure class="season-card"><img src="../assets/scenes/en/01_spring-village-thumb.webp" width="960" height="540" alt="Komorebi Village in spring, with flowers along the path and color in the Great Tree." loading="lazy"><figcaption class="season-label">Spring returns</figcaption></figure></div>
+    <div class="section-inner">
+      <div class="section-heading"><p class="section-index">04　THE SEASONS RETURN</p><h2 id="seasons-heading">Bring spring back to a gray village.</h2><p class="section-lede">The seasons stopped coming to Komorebi Village. Days spent with your companions begin to change the still landscape.</p></div>
+      <div class="compare" data-compare>
+        <img class="compare-after" src="../assets/scenes/en/01_spring-village-thumb.webp" srcset="../assets/scenes/en/01_spring-village-thumb.webp 960w, ../assets/scenes/en/01_spring-village.webp 1920w" sizes="(min-width: 1040px) 980px, 92vw" width="960" height="540" alt="Komorebi Village in spring, with flowers along the path and color in the Great Tree." loading="lazy">
+        <img class="compare-before" src="../assets/scenes/en/06_gray-village-thumb.webp" srcset="../assets/scenes/en/06_gray-village-thumb.webp 960w, ../assets/scenes/en/06_gray-village.webp 1920w" sizes="(min-width: 1040px) 980px, 92vw" width="960" height="540" alt="The gray village, where the Great Tree and houses have lost their color." loading="lazy">
+        <span class="compare-tag compare-tag-before">A village without seasons</span>
+        <span class="compare-tag compare-tag-after">Spring returns</span>
+        <span class="compare-handle" aria-hidden="true"></span>
+        <input class="compare-range" type="range" min="0" max="100" step="0.1" value="50" aria-label="Compare the gray village and the spring village">
+      </div>
+      <p class="compare-hint">Drag the handle left and right to compare the two villages.</p>
     </div>
   </section>
 
   <section class="section demo" id="demo" aria-labelledby="demo-heading">
-    <div class="section-inner"><div class="section-heading"><p class="section-index">05　FREE DEMO</p><h2>Start with the free demo.</h2></div>
-      <div class="demo-panel"><div><span class="demo-badge">FREE DEMO</span><h3>A story through spring, then a life<br>in a dream of endless spring.</h3><p>In the demo-only Flower Dream, try changing jobs, breeding monsters, ranch life, and the Flower Festival.</p><ul class="demo-facts"><li>The demo is free.</li><li>Demo save data cannot be carried over to the full game.</li><li>The demo has no achievements.</li></ul></div>
-        <div class="demo-entries" aria-label="Demo platforms"><a class="entry-card" href="#android-test"><strong>Android</strong><span>Testers wanted · How to join ↓</span></a><button class="entry-card" type="button" data-destination="testFlight" disabled><strong>iPhone</strong><span>TestFlight · Coming soon</span></button><button class="entry-card" type="button" data-destination="steamDemo" disabled><strong>Steam</strong><span>Demo planned · Not listed yet</span></button></div>
+    <div class="section-inner">
+      <div class="section-heading"><p class="section-index">05　FREE DEMO</p><h2 id="demo-heading">Start with the free demo.</h2></div>
+      <div class="demo-panel">
+        <div class="demo-main">
+          <span class="demo-badge">FREE DEMO</span>
+          <h3>Play the opening of the story<br>for free.</h3>
+          <ul class="demo-points">
+            <li>After you clear the demo, you can also try some features of the full game, such as changing jobs and breeding monsters.</li>
+            <li>Save data carries over to the full game on the same device. Progress made after clearing the demo does not carry over.</li>
+            <li>The demo has no achievements.</li>
+          </ul>
+        </div>
+        <div class="demo-entries" aria-label="Demo platforms">
+          <a class="entry-card" href="#android-test"><strong>Android</strong><span>Testers wanted · How to join ↓</span></a>
+          <button class="entry-card" type="button" data-destination="testFlight" disabled><strong>iPhone</strong><span>TestFlight · Coming soon</span></button>
+          <button class="entry-card" type="button" data-destination="steamDemo" disabled><strong>Steam</strong><span>Demo planned · Not listed yet</span></button>
+        </div>
       </div>
-    
+
       <div class="test-guide" id="android-test">
         <h3>Android testers wanted</h3>
         <p>Play the demo early and free through a Google Play closed test. You need an Android phone and a Google account. Please follow these steps in order.</p>
@@ -114,7 +199,8 @@
   </section>
 
   <section class="section devices" aria-labelledby="devices-heading">
-    <div class="section-inner"><div class="section-heading"><p class="section-index">06　PLATFORMS & LANGUAGES</p><h2>Bring your journey to your screen.</h2><p class="section-lede">A single-player, offline monster-raising RPG.</p></div>
+    <div class="section-inner">
+      <div class="section-heading"><p class="section-index">06　PLATFORMS &amp; LANGUAGES</p><h2 id="devices-heading">Bring your journey to your screen.</h2><p class="section-lede">A single-player, offline monster-raising RPG.</p></div>
       <ul class="device-list">
         <li class="device-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M10 18.5h4"></path></svg><span>iPhone</span></li>
         <li class="device-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="2"></rect><path d="M8 17h8"></path></svg><span>iPad</span></li>
@@ -127,12 +213,33 @@
   </section>
 
   <section class="section stores" id="stores" aria-labelledby="stores-heading">
-    <div class="section-inner"><div class="section-heading"><p class="section-index">07　STORES</p><h2>Store pages are coming soon.</h2><p class="section-lede">Tamer's Life is in development and planned for Steam, the App Store, and Google Play.</p></div>
-      <div class="store-grid"><button class="store-card" type="button" data-destination="steam" disabled><strong>Steam</strong><span>Coming soon</span></button><button class="store-card" type="button" data-destination="appStore" disabled><strong>App Store</strong><span>Coming soon</span></button><button class="store-card" type="button" data-destination="googlePlay" disabled><strong>Google Play</strong><span>Coming soon</span></button></div>
+    <div class="section-inner">
+      <img class="closing-logo" src="../assets/logo.webp" width="960" height="480" alt="" loading="lazy">
+      <div class="section-heading"><p class="section-index">07　STORES</p><h2 id="stores-heading">Store pages are coming soon.</h2><p class="section-lede">Tamer's Life is in development and planned for Steam, the App Store, and Google Play.</p></div>
+      <div class="store-grid">
+        <button class="store-card" type="button" data-destination="steam" disabled><strong>Steam</strong><span>Coming soon</span></button>
+        <button class="store-card" type="button" data-destination="appStore" disabled><strong>App Store</strong><span>Coming soon</span></button>
+        <button class="store-card" type="button" data-destination="googlePlay" disabled><strong>Google Play</strong><span>Coming soon</span></button>
+      </div>
+      <p class="closing-action"><a class="button button-primary" href="#demo">Explore the free demo</a></p>
     </div>
   </section>
 </main>
-<footer class="site-footer"><div class="footer-inner"><nav class="footer-links" aria-label="Related pages"><a href="../privacy/en.html">Privacy Policy</a><a href="../support/en.html">Support</a><a lang="ja" hreflang="ja" href="../">日本語</a></nav><p class="footer-owner">Developer: Shunya Tanaka</p><p class="copyright">© 2026 Shunya Tanaka</p></div></footer>
-<dialog class="viewer" id="shot-viewer" aria-label="Screenshot"><button class="viewer-close" type="button" data-viewer-close aria-label="Close">×</button><img width="1920" height="1080" alt=""><p class="viewer-caption"></p></dialog>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <nav class="footer-links" aria-label="Related pages">
+      <a href="../privacy/en.html">Privacy Policy</a>
+      <a href="../support/en.html">Support</a>
+      <a lang="ja" hreflang="ja" href="../">日本語</a>
+    </nav>
+    <p class="footer-owner">Developer: Shunya Tanaka</p>
+    <p class="copyright">© 2026 Shunya Tanaka</p>
+  </div>
+</footer>
+<dialog class="viewer" id="shot-viewer" aria-label="Screenshot">
+  <button class="viewer-close" type="button" data-viewer-close aria-label="Close">×</button>
+  <img width="1920" height="1080" alt="">
+  <p class="viewer-caption"></p>
+</dialog>
 </body>
 </html>
