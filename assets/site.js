@@ -3,7 +3,7 @@
   if (!reduceMotion && "IntersectionObserver" in window) {
     document.documentElement.classList.add("has-motion");
     const revealTargets = document.querySelectorAll(
-      ".section-heading, .pillar-card, .day-step, .shot-button, .season-card, .demo-panel, .test-guide, .device-item, .store-card",
+      ".section-heading, .fact-strip, .feature, .day-stop, .gallery-grid, .compare, .demo-panel, .test-guide, .device-list, .language-facts, .store-grid",
     );
     const observer = new IntersectionObserver((entries, currentObserver) => {
       entries.forEach((entry) => {
@@ -11,11 +11,14 @@
         entry.target.classList.add("is-visible");
         currentObserver.unobserve(entry.target);
       });
-    }, { threshold: 0.14, rootMargin: "0px 0px -36px 0px" });
+    }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
 
-    revealTargets.forEach((target, index) => {
+    revealTargets.forEach((target) => {
       target.classList.add("scroll-reveal");
-      target.style.setProperty("--reveal-delay", `${Math.min(index % 4, 3) * 90}ms`);
+      if (target.matches(".day-stop")) {
+        const order = Array.prototype.indexOf.call(target.parentElement.children, target);
+        target.style.setProperty("--reveal-delay", `${order * 140}ms`);
+      }
       observer.observe(target);
     });
   }
@@ -29,6 +32,39 @@
     anchor.href = url;
     anchor.innerHTML = button.innerHTML;
     button.replaceWith(anchor);
+  });
+
+  // 灰色の村と春の村の見比べ。つまみの位置を --pos に入れる。
+  document.querySelectorAll("[data-compare]").forEach((compare) => {
+    const range = compare.querySelector(".compare-range");
+    if (!range) return;
+    let dragging = false;
+    const setPosition = (percent) => {
+      const clamped = Math.min(100, Math.max(0, percent));
+      compare.style.setProperty("--pos", `${clamped}%`);
+      return clamped;
+    };
+    const fromPointer = (event) => {
+      const box = compare.getBoundingClientRect();
+      if (!box.width) return;
+      range.value = String(setPosition(((event.clientX - box.left) / box.width) * 100));
+    };
+    range.addEventListener("input", () => {
+      if (!dragging) setPosition(Number(range.value));
+    });
+    range.addEventListener("pointerdown", (event) => {
+      dragging = true;
+      fromPointer(event);
+    });
+    range.addEventListener("pointermove", (event) => {
+      if (dragging) fromPointer(event);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((type) => {
+      range.addEventListener(type, () => {
+        dragging = false;
+      });
+    });
+    setPosition(Number(range.value));
   });
 
   const dialog = document.querySelector("#shot-viewer");
