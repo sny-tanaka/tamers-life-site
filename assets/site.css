@@ -132,6 +132,11 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--vermilion); out
 .feature h3 { margin: 0 0 12px; font: 400 clamp(23px, 3.3vw, 34px)/1.5 var(--display); letter-spacing: .03em; }
 .feature-body p:last-child { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 2.05; }
 
+/* 魔物の行列（特徴の段の下を、序盤で出会う魔物が横切る） */
+.parade { height: 64px; margin: 56px -20px 0; overflow: hidden; border-bottom: 2px dashed #8a5b3666; }
+.parade i { display: block; width: 3168px; height: 100%; background: url("monsters-parade.webp") 0 0 / 1056px 64px repeat-x; image-rendering: pixelated; animation: parade-walk 80s linear infinite; }
+@keyframes parade-walk { to { transform: translate3d(-1056px, 0, 0); } }
+
 /* 02 一日の流れ（紙の地図の道のり） */
 .daily { background: #e6dbc1 url("paper.webp") 0 0 / 320px 320px; background-blend-mode: multiply; clip-path: var(--torn-both); }
 .day-route { position: relative; list-style: none; max-width: 940px; margin: 0 auto; padding: 0; display: grid; gap: 22px; }
@@ -143,7 +148,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--vermilion); out
 :lang(en) .day-seal { font: 700 21px/1 var(--sans); letter-spacing: .03em; }
 
 /* 03 スクリーンショット */
-.gallery { color: var(--paper-bright); background: radial-gradient(ellipse at 50% 0%, #3b2c20 0%, #211a15 62%); clip-path: var(--torn-both); }
+.gallery { color: var(--paper-bright); background: #211a15 url("bg-gallery.webp") 50% 50% / cover no-repeat; clip-path: var(--torn-both); }
 .gallery .section-index, .demo .section-index, .stores .section-index { color: #e5c994; }
 .gallery .section-lede, .demo .section-lede, .stores .section-lede { color: #e5e1d8; }
 .gallery-grid { display: flex; gap: 14px; margin-inline: -20px; padding: 4px 20px 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: #8a5b36 transparent; }
@@ -167,7 +172,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--vermilion); out
 .compare-hint { margin: 16px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
 
 /* 05 体験版 */
-.demo { color: var(--paper-bright); background: radial-gradient(ellipse at 50% 0%, #2f4a68 0%, var(--indigo) 58%, #1b2c41 100%); clip-path: var(--torn-both); }
+.demo { color: var(--paper-bright); background: #1e3046 url("bg-demo.webp") 50% 50% / cover no-repeat; clip-path: var(--torn-both); }
 .demo-panel { position: relative; display: grid; gap: 28px; padding: 32px 22px; border: 3px solid var(--wood); border-radius: 8px; background: var(--paper) url("paper.webp") 0 0 / 320px 320px; background-blend-mode: multiply; color: var(--ink); box-shadow: 0 24px 60px #0b121c80; }
 .demo-panel::before { content: ""; position: absolute; inset: 5px; border: 2px solid var(--gold); border-radius: 4px; pointer-events: none; }
 .demo-badge { display: inline-block; padding: 5px 12px; border-radius: 3px; background: var(--vermilion); color: #fffaf0; font-size: 12px; font-weight: 700; letter-spacing: .14em; }
@@ -273,6 +278,9 @@ a.store-card:hover { transform: translateY(-2px); filter: brightness(1.1); }
   .fact-strip strong { font-size: 30px; }
   .fact-strip span { font-size: 13.5px; }
   .feature-list { gap: 84px; }
+  .parade { height: 128px; margin: 84px -32px 0; }
+  .parade i { width: 6336px; background-size: 2112px 128px; animation-duration: 110s; }
+  @keyframes parade-walk { to { transform: translate3d(-2112px, 0, 0); } }
   .feature-body p:last-child { font-size: 17px; }
   .day-route { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .day-route::before { left: 16.67%; right: 16.67%; top: 46px; bottom: auto; border-left: 0; border-top: 2px dashed #8a5b36a6; }
@@ -332,4 +340,5 @@ a.store-card:hover { transform: translateY(-2px); filter: brightness(1.1); }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   .hero-art { transform: none !important; animation: none !important; }
   .hero-petals { display: none; }
+  .parade i { animation: none !important; }
 }
