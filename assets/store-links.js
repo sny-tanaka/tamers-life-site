@@ -2,7 +2,7 @@
 window.TAMERS_STORE_LINKS = Object.freeze({
   steam: "",
   appStore: "",
-  googlePlay: "",
+  googlePlay: "https://play.google.com/store/apps/details?id=com.tanashun.tamerslife",
   steamDemo: "",
   testFlight: ""
 });
