@@ -219,6 +219,11 @@ a.entry-card:hover { transform: translateY(-2px); filter: brightness(1.1); }
 .store-card:disabled { opacity: 1; cursor: not-allowed; }
 a.store-card { border-color: var(--gold-bright); background: linear-gradient(180deg, #7b4d2e, #65401f); transition: transform .2s, filter .2s; }
 a.store-card:hover { transform: translateY(-2px); filter: brightness(1.1); }
+/* ストアの公式バッジ（画像は配布元の物。色・形を変えない）。周りの余白は画像とまわりの詰め物で取る */
+.store-badge { display: block; width: auto; height: 70px; max-width: 100%; }
+.store-badge-link { display: inline-block; margin-top: 4px; }
+.store-card.has-badge { flex-direction: column; justify-content: center; gap: 0; padding: 10px 12px 12px; text-align: center; }
+.store-card.has-badge span { white-space: normal; }
 .closing-action { margin: 34px 0 0; }
 
 /* フッター */
