@@ -24,9 +24,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap">
-  <link rel="stylesheet" href="../assets/site.css?v=20261213">
-  <script defer src="../assets/store-links.js?v=20261213"></script>
-  <script defer src="../assets/site.js?v=20261213"></script>
+  <link rel="stylesheet" href="../assets/site.css?v=20261213-ios">
+  <script defer src="../assets/store-links.js?v=20261213-ios"></script>
+  <script defer src="../assets/site.js?v=20261213-ios"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -52,10 +52,10 @@
       <img class="hero-logo" src="../assets/logo.webp" width="960" height="480" alt="テイマーズライフ">
       <h1 id="hero-heading">Live with monsters in a village <br>where the seasons stopped coming.</h1>
       <p class="hero-intro">Raise your companions at the ranch and set out beyond the village. What you bring home shapes tomorrow's life and adventures.</p>
-      <p class="hero-status"><span class="status-dot" aria-hidden="true"></span>In development <span>Planned for Steam, App Store, and Google Play</span></p>
+      <p class="hero-status"><span class="status-dot" aria-hidden="true"></span><span data-live-when="appStore" data-live-text="Out now">In development</span> <span data-live-when="appStore" data-live-text="iPhone and iPad on the App Store · Steam and Google Play coming soon">Planned for Steam, App Store, and Google Play</span></p>
       <div class="hero-actions">
         <a class="button button-primary" href="#demo">Explore the free demo <span aria-hidden="true">↓</span></a>
-        <a class="button button-secondary" href="#stores">Store pages (coming soon) <span aria-hidden="true">↓</span></a>
+        <a class="button button-secondary" href="#stores"><span data-live-when="appStore" data-live-text="Store pages">Store pages (coming soon)</span> <span aria-hidden="true">↓</span></a>
       </div>
     </div>
   </section>
@@ -176,7 +176,7 @@
         </div>
         <div class="demo-entries" aria-label="Demo platforms">
           <a class="entry-card" href="#android-test"><strong>Android</strong><span>Testers wanted · How to join ↓</span></a>
-          <button class="entry-card" type="button" data-destination="testFlight" disabled><strong>iPhone</strong><span>TestFlight · Coming soon</span></button>
+          <button class="entry-card" type="button" data-destination="testFlight" disabled><strong>iPhone</strong><span data-live-when="testFlight" data-live-text="Free via the TestFlight app (iPad too)">TestFlight · Coming soon</span></button>
           <button class="entry-card" type="button" data-destination="steamDemo" disabled><strong>Steam</strong><span>Demo planned · Not listed yet</span></button>
         </div>
       </div>
@@ -215,7 +215,7 @@
   <section class="section stores" id="stores" aria-labelledby="stores-heading">
     <div class="section-inner">
       <img class="closing-logo" src="../assets/logo.webp" width="960" height="480" alt="" loading="lazy">
-      <div class="section-heading"><p class="section-index">07　STORES</p><h2 id="stores-heading">Store pages are coming soon.</h2><p class="section-lede">Tamer's Life is in development and planned for Steam, the App Store, and Google Play.</p></div>
+      <div class="section-heading"><p class="section-index">07　STORES</p><h2 id="stores-heading" data-live-when="appStore" data-live-text="Out now on the App Store.">Store pages are coming soon.</h2><p class="section-lede" data-live-when="appStore" data-live-text="The iPhone and iPad version is available on the App Store. Steam and Google Play are coming soon.">Tamer's Life is in development and planned for Steam, the App Store, and Google Play.</p></div>
       <div class="test-guide" id="android-buy">
         <h3>Play the full game early on Android</h3>
         <p>The full game is on sale through a Google Play closed test (¥2,000 in Japan, US$17.99 in the US). You need an Android phone and a Google account. Please follow these steps in order.</p>
@@ -233,7 +233,7 @@
       </div>
       <div class="store-grid">
         <button class="store-card" type="button" data-destination="steam" disabled><strong>Steam</strong><span>Coming soon</span></button>
-        <button class="store-card" type="button" data-destination="appStore" disabled><strong>App Store</strong><span>Coming soon</span></button>
+        <button class="store-card" type="button" data-destination="appStore" data-badge="../assets/badges/app-store-en.svg" data-badge-alt="Download on the App Store" disabled><strong>App Store</strong><span data-live-when="appStore" data-live-text="iPhone · iPad">Coming soon</span></button>
         <button class="store-card has-badge" type="button" data-destination="googlePlay" disabled><img class="store-badge" src="../assets/badges/google-play-en.png" width="181" height="70" alt="Get it on Google Play"><span>Join the test first</span></button>
       </div>
       <p class="closing-action"><a class="button button-primary" href="#demo">Explore the free demo</a></p>
@@ -248,6 +248,7 @@
       <a lang="ja" hreflang="ja" href="../">日本語</a>
     </nav>
     <p class="copyright">Google Play and the Google Play logo are trademarks of Google LLC.</p>
+    <p class="copyright" data-show-when="appStore" hidden>Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.</p>
     <p class="copyright">© 2026 Tanashun Games</p>
   </div>
 </footer>
