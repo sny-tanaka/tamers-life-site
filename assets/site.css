@@ -198,6 +198,7 @@ a.entry-card:hover { transform: translateY(-2px); filter: brightness(1.1); }
 .test-steps .button { min-height: 46px; margin-top: 12px; padding: 0 20px; font-size: 14px; }
 .demo-facts { margin: 20px 0 0; padding-left: 1.2em; color: var(--muted); font-size: 13px; line-height: 2; }
 .test-guide a:not(.button) { overflow-wrap: anywhere; }
+.stores .test-guide { margin-bottom: 28px; text-align: left; }
 
 /* 06 対応機種 */
 .devices { text-align: center; }
