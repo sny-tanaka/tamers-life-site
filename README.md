@@ -16,3 +16,7 @@ open index.html
 ```
 
 英語ページは `open en/index.html` で開きます。プライバシーポリシーとサポートページはMarkdownのため、GitHub Pagesで公開するときは引き続きJekyllがHTMLに変換します。
+
+## CSS と JS を直したとき
+
+`index.html`・`en/index.html`・`_layouts/site.html` の `?v=…` の日付を書き換える（古い版がブラウザに残ると崩れるため）。
