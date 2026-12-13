@@ -52,6 +52,13 @@
     button.replaceWith(anchor);
   });
 
+  // ほかのサイトへのリンクは別タブで開く。上でボタンから作ったリンクも含めるため、この位置でする。
+  document.querySelectorAll("a[href]").forEach((anchor) => {
+    if (!/^https?:$/.test(anchor.protocol) || anchor.host === window.location.host) return;
+    anchor.target = "_blank";
+    anchor.rel = "noopener";
+  });
+
   // トレイラー。押されるまで動画は読み込まない。押したら音つきで再生する。
   document.querySelectorAll("[data-trailer]").forEach((frame) => {
     const button = frame.querySelector(".trailer-play");
