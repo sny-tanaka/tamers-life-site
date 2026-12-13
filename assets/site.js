@@ -24,9 +24,27 @@
   }
 
   const links = window.TAMERS_STORE_LINKS || {};
+  const isLive = (key) => /^https:\/\//i.test(links[key] || "");
+  // リンクが入ったストアの「準備中」などの文を差し替える。ボタンを作り直す前にする。
+  document.querySelectorAll("[data-live-when]").forEach((element) => {
+    if (isLive(element.dataset.liveWhen)) element.textContent = element.dataset.liveText;
+  });
+  // 公式バッジは、そのストアの URL が入ってから出す（配信前のアプリには使えない）。画像と商標の表記も一緒に出す。
+  document.querySelectorAll("[data-badge]").forEach((button) => {
+    if (!isLive(button.dataset.destination)) return;
+    const image = document.createElement("img");
+    image.className = "store-badge store-badge-apple";
+    image.src = button.dataset.badge;
+    image.alt = button.dataset.badgeAlt || "";
+    button.classList.add("has-badge");
+    button.replaceChildren(image);
+  });
+  document.querySelectorAll("[data-show-when]").forEach((element) => {
+    if (isLive(element.dataset.showWhen)) element.hidden = false;
+  });
   document.querySelectorAll("[data-destination]").forEach((button) => {
     const url = links[button.dataset.destination];
-    if (!url || !/^https:\/\//i.test(url)) return;
+    if (!isLive(button.dataset.destination)) return;
     const anchor = document.createElement("a");
     anchor.className = button.className;
     anchor.href = url;

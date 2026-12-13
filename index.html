@@ -24,9 +24,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&amp;family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap">
-  <link rel="stylesheet" href="assets/site.css?v=20261213">
-  <script defer src="assets/store-links.js?v=20261213"></script>
-  <script defer src="assets/site.js?v=20261213"></script>
+  <link rel="stylesheet" href="assets/site.css?v=20261213b">
+  <script defer src="assets/store-links.js?v=20261213b"></script>
+  <script defer src="assets/site.js?v=20261213b"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">本文へ移動</a>
@@ -52,10 +52,10 @@
       <img class="hero-logo" src="assets/logo.webp" width="960" height="480" alt="テイマーズライフ">
       <h1 id="hero-heading">季節が来なくなった村で、<br>魔物と暮らす。</h1>
       <p class="hero-intro">牧場で仲間を育て、村の外へ冒険に出かけよう。持ち帰ったものが、明日の暮らしと旅をつくります。</p>
-      <p class="hero-status"><span class="status-dot" aria-hidden="true"></span>開発中 <span>Steam・App Store・Google Playで配信予定</span></p>
+      <p class="hero-status"><span class="status-dot" aria-hidden="true"></span><span data-live-when="appStore" data-live-text="配信中">開発中</span> <span data-live-when="appStore" data-live-text="iPhone・iPad（App Store）。Steam・Google Playは準備中">Steam・App Store・Google Playで配信予定</span></p>
       <div class="hero-actions">
         <a class="button button-primary" href="#demo">無料体験版を見る <span aria-hidden="true">↓</span></a>
-        <a class="button button-secondary" href="#stores">ストアで見る（準備中） <span aria-hidden="true">↓</span></a>
+        <a class="button button-secondary" href="#stores"><span data-live-when="appStore" data-live-text="ストアで見る">ストアで見る（準備中）</span> <span aria-hidden="true">↓</span></a>
       </div>
     </div>
   </section>
@@ -176,7 +176,7 @@
         </div>
         <div class="demo-entries" aria-label="体験版の配信先">
           <a class="entry-card" href="#android-test"><strong>Android</strong><span>テスター募集中・参加方法へ ↓</span></a>
-          <button class="entry-card" type="button" data-destination="testFlight" disabled><strong>iPhone</strong><span>TestFlight・準備中</span></button>
+          <button class="entry-card" type="button" data-destination="testFlight" disabled><strong>iPhone</strong><span data-live-when="testFlight" data-live-text="TestFlight アプリで無料（iPad も）">TestFlight・準備中</span></button>
           <button class="entry-card" type="button" data-destination="steamDemo" disabled><strong>Steam</strong><span>体験版予定・未登録</span></button>
         </div>
       </div>
@@ -215,7 +215,7 @@
   <section class="section stores" id="stores" aria-labelledby="stores-heading">
     <div class="section-inner">
       <img class="closing-logo" src="assets/logo.webp" width="960" height="480" alt="" loading="lazy">
-      <div class="section-heading"><p class="section-index">07　STORES</p><h2 id="stores-heading">ストアページは準備中です。</h2><p class="section-lede">テイマーズライフは開発中です。Steam・App Store・Google Playで配信予定です。</p></div>
+      <div class="section-heading"><p class="section-index">07　STORES</p><h2 id="stores-heading" data-live-when="appStore" data-live-text="App Store で配信中です。">ストアページは準備中です。</h2><p class="section-lede" data-live-when="appStore" data-live-text="iPhone・iPad 版は App Store で配信中です。Steam・Google Play は準備中です。">テイマーズライフは開発中です。Steam・App Store・Google Playで配信予定です。</p></div>
       <div class="test-guide" id="android-buy">
         <h3>Android 版（製品版）を先に遊ぶ</h3>
         <p>Google Play のクローズドテストとして、製品版を販売しています（日本は 2,000 円）。Android のスマホと Google アカウントが必要です。次の順に進めてください。</p>
@@ -233,7 +233,7 @@
       </div>
       <div class="store-grid">
         <button class="store-card" type="button" data-destination="steam" disabled><strong>Steam</strong><span>準備中</span></button>
-        <button class="store-card" type="button" data-destination="appStore" disabled><strong>App Store</strong><span>準備中</span></button>
+        <button class="store-card" type="button" data-destination="appStore" data-badge="assets/badges/app-store-ja.svg" data-badge-alt="App Store からダウンロード" disabled><strong>App Store</strong><span data-live-when="appStore" data-live-text="iPhone・iPad">準備中</span></button>
         <button class="store-card has-badge" type="button" data-destination="googlePlay" disabled><img class="store-badge" src="assets/badges/google-play-ja.png" width="181" height="70" alt="Google Play で手に入れよう"><span>テスター参加後に開けます</span></button>
       </div>
       <p class="closing-action"><a class="button button-primary" href="#demo">無料体験版を見る</a></p>
@@ -248,6 +248,7 @@
       <a lang="en" hreflang="en" href="en/">English</a>
     </nav>
     <p class="copyright">Google Play および Google Play ロゴは Google LLC の商標です。</p>
+    <p class="copyright" data-show-when="appStore" hidden>Apple と Apple ロゴは、米国およびその他の国で登録された Apple Inc. の商標です。App Store は Apple Inc. のサービスマークです。</p>
     <p class="copyright">© 2026 Tanashun Games</p>
   </div>
 </footer>
