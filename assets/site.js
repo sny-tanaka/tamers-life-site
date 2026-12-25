@@ -2,9 +2,11 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reduceMotion && "IntersectionObserver" in window) {
     document.documentElement.classList.add("has-motion");
-    const revealTargets = document.querySelectorAll(
-      ".section-heading, .fact-strip, .trailer-frame, .feature, .day-stop, .gallery-grid, .compare, .demo-panel, .test-guide, .device-list, .language-facts, .store-grid",
-    );
+    // スクロール連動のシーン（journey のときの .story-pin・.day-pin）の中は journey.js が動かすので対象から外す。
+    const pinned = document.documentElement.classList.contains("journey") ? ".story-pin, .day-pin" : "";
+    const revealTargets = Array.from(document.querySelectorAll(
+      ".section-heading, .fact-strip, .trailer-frame, .feature, .dex-head, .dex, .day-stop, .gallery-grid, .compare, .demo-panel, .test-guide, .platforms, .store-grid",
+    )).filter((target) => !(pinned && target.closest(pinned)));
     const observer = new IntersectionObserver((entries, currentObserver) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;

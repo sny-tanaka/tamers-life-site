@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-journey-query="(min-height: 620px), (max-width: 699px) and (min-height: 540px)">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -21,10 +21,26 @@
   <meta property="og:locale" content="ja_JP">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/icon-180.png">
-  <link rel="stylesheet" href="assets/fonts/fonts.css?v=20261213d">
-  <link rel="stylesheet" href="assets/site.css?v=20261219">
+  <!-- 最初の描画の前に html に付けるクラスを決める: has-motion（アニメーションを出す）・journey-ok（スクロール連動のシーンを使える）・
+       journey（いま使う。画面の高さが html の data-journey-query に合うあいだだけ。低いと固定したシーンの中身が切れる）・
+       intro（最初の「色が戻る」演出をする）。あとから付けるとセクションの高さが変わって位置がずれ、一瞬ちらつく -->
+  <script>(function(d){var c=d.classList;c.add("js");if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;c.add("has-motion");if(!("IntersectionObserver"in window)||!(window.CSS&&CSS.supports&&CSS.supports("position","sticky")))return;c.add("journey-ok");if(matchMedia(d.getAttribute("data-journey-query")).matches)c.add("journey");if(!CSS.registerProperty)c.add("no-bloom");try{if(sessionStorage.getItem("tl-intro"))return}catch(e){}c.add("intro")})(document.documentElement)</script>
+  <!-- サブセットフォント（サイトで使う文字だけ。tools/build-fonts.sh が作る）を先に読み込む -->
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/core/yuji-syuku.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/core/zen-maru-400.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/core/zen-maru-700.woff2" crossorigin>
+  <!-- フォント。最初に効くのはサブセットフォント（core.css。名前は「… Core」）。
+       フォールバック用の分割フォント（fonts.css）は表示を待たせずに読み込み、下のスクリプトがサブセットフォントを読み終えてから
+       font-family に足す（html に fonts-ready を付ける。site.css の先頭）。サブセットに無い文字だけ分割ファイルから読み込まれる。
+       読み終えてから足すのは、サブセットの読み込み中に分割ファイルまで読み込まれないようにするため -->
+  <link rel="stylesheet" href="assets/fonts/core.css?v=20261225">
+  <link rel="stylesheet" href="assets/site.css?v=20261225">
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=20261213d" media="print" onload="this.media='all'">
+  <script>(function(d){var f=d.fonts;if(!f||!f.load)return;Promise.all([f.load('400 1em "Yuji Syuku Core"',"あ"),f.load('400 1em "Zen Maru Gothic Core"',"あ"),f.load('700 1em "Zen Maru Gothic Core"',"あ")]).then(function(){d.documentElement.classList.add("fonts-ready")},function(){})})(document)</script>
   <script defer src="assets/store-links.js?v=20261219"></script>
-  <script defer src="assets/site.js?v=20261219"></script>
+  <script defer src="assets/journey-data.js?v=20261225"></script>
+  <script defer src="assets/site.js?v=20261225"></script>
+  <script defer src="assets/journey.js?v=20261225"></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "テイマーズライフ", "alternateName": "Tamer's Life", "url": "https://sny-tanaka.github.io/tamers-life-site/", "description": "テイマーズライフ（Tamer's Life）の公式サイト。季節が来なくなった山あいの村で、魔物と暮らす、のんびり和風のモンスター育成RPGです。仲間にして、育てて、配合して、村に季節を取り戻そう。iPhone・iPad・Android で体験版を配っています。", "image": "https://sny-tanaka.github.io/tamers-life-site/assets/og-cover.jpg", "inLanguage": ["ja", "en"], "genre": ["RPG", "Monster-taming"], "gamePlatform": ["iOS", "iPadOS", "Android"], "applicationCategory": "Game", "publisher": {"@type": "Organization", "name": "Tanashun Games"}}</script>
 </head>
 <body>
@@ -38,25 +54,39 @@
     <span aria-current="page">日本語</span><a lang="en" hreflang="en" href="en/">English</a>
   </nav>
 </header>
+<!-- サウンドのボタン（画面の右下に固定）。押すまで音声は読み込まない。再生できる環境でだけ journey.js が表示する -->
+<button class="sound-toggle" type="button" data-sound aria-pressed="false" aria-label="サウンド（ゲームの曲と効果音）" hidden><span class="sound-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="sound-text" aria-hidden="true">音</span></button>
+<p class="sound-status" role="status" data-sound-status data-error="音を読み込めませんでした" hidden></p>
 <main id="main">
+  <!-- ヒーロー。data-bell-wide・data-bell-tall はキービジュアル（横長・縦長）の中の鈴の位置（左上が 0,0、右下が 1,1）。色はここから広がる -->
   <section class="hero" id="top" aria-labelledby="hero-heading">
-    <picture class="hero-picture">
-      <source media="(max-width: 699px)" srcset="assets/title-art-portrait.webp" type="image/webp" width="1080" height="1495">
-      <source srcset="assets/title-art.webp" type="image/webp" width="1920" height="1080">
-      <img class="hero-art" src="assets/source/title-art.png" width="3840" height="2160" alt="四季の色を枝に宿す大樹と、旅人と魔物が立つこもれび村" fetchpriority="high">
-    </picture>
-    <div class="hero-petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="hero-stage" data-hero-stage data-bell-wide="0.504 0.732" data-bell-tall="0.454 0.732">
+      <picture class="hero-picture">
+        <source media="(max-width: 699px)" srcset="assets/title-art-portrait.webp" type="image/webp" width="1080" height="1495">
+        <source srcset="assets/title-art.webp" type="image/webp" width="1920" height="1080">
+        <img class="hero-art" src="assets/source/title-art.png" width="3840" height="2160" alt="四季の色を枝に宿す大樹と、旅人と魔物が立つこもれび村" fetchpriority="high">
+      </picture>
+      <picture class="hero-picture hero-picture-gray" aria-hidden="true">
+        <source media="(max-width: 699px)" srcset="assets/title-art-portrait.webp" type="image/webp" width="1080" height="1495">
+        <source srcset="assets/title-art.webp" type="image/webp" width="1920" height="1080">
+        <img class="hero-art" src="assets/source/title-art.png" width="3840" height="2160" alt="">
+      </picture>
+      <i class="hero-ring" aria-hidden="true"></i>
+      <div class="hero-komorebi" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="hero-fall" aria-hidden="true" data-hero-fall></div>
+    </div>
     <div class="hero-content">
       <p class="hero-kicker">のんびり和風のモンスター育成RPG</p>
       <h1 id="hero-heading">
         <img class="hero-logo" src="assets/logo.webp" width="960" height="480" alt="テイマーズライフ">
         季節が来なくなった村で、<br>魔物と暮らす。</h1>
       <p class="hero-intro">牧場で仲間を育て、村の外へ冒険に出かけよう。持ち帰ったものが、明日の暮らしと旅をつくります。</p>
-      <p class="hero-status"><span class="status-dot" aria-hidden="true"></span><span data-live-when="appStore" data-live-text="配信中">開発中</span> <span data-live-when="appStore" data-live-text="iPhone・iPadはApp Storeで配信中。Androidは先行販売中・Steamは準備中">Steam・App Store・Google Playで配信予定</span></p>
       <div class="hero-actions">
         <a class="button button-primary" href="#demo">無料体験版を見る <span aria-hidden="true">↓</span></a>
+        <button class="hero-badge" type="button" data-destination="appStore" data-badge="assets/badges/app-store-ja.svg" data-badge-alt="App Store からダウンロード" data-show-when="appStore" disabled hidden>App Store</button>
         <a class="button button-secondary" href="#stores"><span data-live-when="appStore" data-live-text="ストアで見る">ストアで見る（準備中）</span> <span aria-hidden="true">↓</span></a>
       </div>
+      <p class="hero-status"><span class="status-dot" aria-hidden="true"></span><span data-live-when="appStore" data-live-text="配信中">開発中</span> <span data-live-when="appStore" data-live-text="iPhone・iPadはApp Storeで配信中。Androidは先行販売中・Steamは準備中">Steam・App Store・Google Playで配信予定</span></p>
     </div>
   </section>
 
@@ -66,7 +96,7 @@
         <li><strong>300<small>種</small></strong><span>仲間にできる魔物</span></li>
         <li><strong>1人用</strong><span>オフライン</span></li>
         <li><strong>広告なし</strong><span>アプリ内課金なし</span></li>
-        <li><strong>日本語<small>・</small>English</strong><span>言語</span></li>
+        <li><strong class="fact-languages">日本語<small>・</small>English</strong><span>言語</span></li>
       </ul>
       <p class="section-index">TRAILER</p>
       <div class="trailer-frame" data-trailer data-src="assets/video/trailer_steam_v3_720p.mp4" data-label="トレイラー" data-error="動画を読み込めませんでした。">
@@ -78,43 +108,159 @@
     </div>
   </section>
 
-  <section class="section pillars" id="game" aria-labelledby="game-heading">
+  <!-- 灰色の村が色づくシーン。journey のときはスクロールに合わせて色が広がる。そうでないときは下の比較スライダーを見せる。
+       data-bell はスクリーンショットの中の祭壇の鈴の位置 -->
+  <section class="story" id="story" data-tone="dark" aria-labelledby="story-heading">
+    <div class="story-pin">
+      <div class="story-stage" data-story-stage data-bell="0.345 0.6">
+        <img class="story-img story-gray" src="assets/scenes/story/gray-ja.webp" width="1600" height="900" alt="灰色のこもれび村。大樹や家々が色を失っている。" loading="lazy">
+        <img class="story-img story-color" src="assets/scenes/story/spring-ja.webp" width="1600" height="900" alt="春のこもれび村。花の咲く道と色づいた大樹。" loading="lazy">
+        <i class="story-ring" aria-hidden="true"></i>
+        <i class="story-shade" aria-hidden="true"></i>
+      </div>
+      <div class="story-lines">
+        <p class="story-line">季節が止まった村。</p>
+        <p class="story-line">花も咲かない。<br>雪も降らない。</p>
+        <p class="story-line">古い鈴が、<br>心を結ぶ。</p>
+      </div>
+      <div class="section-heading story-heading">
+        <p class="section-index">SEASONS RETURN</p>
+        <h2 id="story-heading">灰色の村に、春の色を。</h2>
+        <p class="section-lede">季節が来なくなったこもれび村。魔物と歩む日々が、止まった景色を少しずつ変えていきます。</p>
+      </div>
+    </div>
+    <div class="section-inner story-fallback">
+      <div class="compare" data-compare>
+        <img class="compare-after" src="assets/scenes/01_spring-village-thumb.webp" srcset="assets/scenes/01_spring-village-thumb.webp 960w, assets/scenes/01_spring-village.webp 1920w" sizes="(min-width: 1040px) 980px, 92vw" width="960" height="540" alt="春のこもれび村。花の咲く道と色づいた大樹。" loading="lazy">
+        <img class="compare-before" src="assets/scenes/06_gray-village-thumb.webp" srcset="assets/scenes/06_gray-village-thumb.webp 960w, assets/scenes/06_gray-village.webp 1920w" sizes="(min-width: 1040px) 980px, 92vw" width="960" height="540" alt="灰色のこもれび村。大樹や家々が色を失っている。" loading="lazy">
+        <span class="compare-tag compare-tag-before">季節を失った村</span>
+        <span class="compare-tag compare-tag-after">春の訪れた村</span>
+        <span class="compare-handle" aria-hidden="true"></span>
+        <input class="compare-range" type="range" min="0" max="100" step="0.1" value="50" aria-label="灰色の村と春の村を見比べる">
+      </div>
+      <p class="compare-hint">つまみを左右に動かすと、二つの村を見比べられます。</p>
+    </div>
+  </section>
+
+  <section class="section journey-intro" id="game" aria-labelledby="game-heading">
     <div class="section-inner">
-      <div class="section-heading">
+      <div class="section-heading tate-heading">
         <p class="section-index">01　GAME</p>
-        <h2 id="game-heading">仲間との暮らしが、冒険につながる。</h2>
+        <h2 id="game-heading">仲間との暮らしが、<br>冒険につながる。</h2>
         <p class="section-lede">山あいのこもれび村を拠点に、魔物と出会い、育て、季節を取り戻す旅へ。</p>
       </div>
-      <div class="feature-list">
+      <span class="tate-mark" aria-hidden="true">旅</span>
+    </div>
+  </section>
+
+  <!-- 季節のセクション。上の帯（空・遠景・歩く魔物）は装飾で、中身は journey.js が足す。data-walkers は歩かせる魔物の図鑑番号 -->
+  <section class="season" data-season="spring" aria-labelledby="spring-heading">
+    <div class="band" data-band data-walkers="001 021 005 003" data-fall="petal" aria-hidden="true">
+      <img class="band-sky" src="assets/sky/sky-spring.webp" width="2064" height="512" alt="" loading="lazy">
+      <span class="band-kanji">春</span>
+    </div>
+    <div class="season-body">
+      <div class="section-inner">
         <article class="feature">
           <figure class="feature-shot"><img src="assets/scenes/07_bell-thumb.webp" srcset="assets/scenes/07_bell-thumb.webp 960w, assets/scenes/07_bell.webp 1920w" sizes="(min-width: 900px) 640px, 92vw" width="960" height="540" alt="戦いで弱らせた魔物に、仲間になるよう鈴を鳴らす場面" loading="lazy"></figure>
-          <div class="feature-body"><p class="feature-number">01 / ENCOUNTER</p><h3>魔物を仲間に、300種。</h3><p>戦って弱らせ、鈴の音で仲間に。出会った魔物には好きな呼び名を付けられます。</p></div>
-        </article>
-        <article class="feature">
-          <figure class="feature-shot"><img src="assets/scenes/04_farm-thumb.webp" srcset="assets/scenes/04_farm-thumb.webp 960w, assets/scenes/04_farm.webp 1920w" sizes="(min-width: 900px) 640px, 92vw" width="960" height="540" alt="水路と作物のある畑。魔物が持ち場で働く村の農場" loading="lazy"></figure>
-          <div class="feature-body"><p class="feature-number">02 / RANCH LIFE</p><h3>牧場と畑で、魔物が働く。</h3><p>畑や小屋、鉱山など、魔物に得意な持ち場を任せて暮らしを育てます。</p></div>
-        </article>
-        <article class="feature">
-          <figure class="feature-shot"><img src="assets/scenes/03_altar-thumb.webp" srcset="assets/scenes/03_altar-thumb.webp 960w, assets/scenes/03_altar.webp 1920w" sizes="(min-width: 900px) 640px, 92vw" width="960" height="540" alt="祭壇で二匹の魔物を配合し、生まれる魔物を見る画面" loading="lazy"></figure>
-          <div class="feature-body"><p class="feature-number">03 / BREEDING</p><h3>祭壇で配合し、新しい仲間へ。</h3><p>二匹の魔物から、新しい魔物が生まれます。出会いを重ねて図鑑を埋めよう。</p></div>
+          <div class="feature-body">
+            <p class="season-tag"><span class="season-seal" aria-hidden="true">春</span><span class="season-word">出会い</span><small>ENCOUNTER</small></p>
+            <h3 id="spring-heading">魔物を仲間に、300種。</h3>
+            <p>戦って弱らせ、鈴の音で仲間に。出会った魔物には好きな呼び名を付けられます。</p>
+          </div>
         </article>
       </div>
     </div>
-    <div class="parade" aria-hidden="true"><i></i></div>
   </section>
 
-  <section class="section daily" aria-labelledby="daily-heading">
-    <div class="section-inner">
-      <div class="section-heading"><p class="section-index">02　A DAY IN KOMOREBI</p><h2 id="daily-heading">牧場から冒険へ。いつもの一日。</h2><p class="section-lede">朝に決めた仕事が、夜の帰りを待っています。</p></div>
-      <ol class="day-route" aria-label="朝から夜への一日の流れ">
-        <li class="day-stop"><span class="day-seal" aria-hidden="true">朝</span><small>MORNING</small><strong>牧場の仕事を決める</strong></li>
-        <li class="day-stop"><span class="day-seal" aria-hidden="true">昼</span><small>DAY</small><strong>仲間と冒険へ出かける</strong></li>
-        <li class="day-stop"><span class="day-seal" aria-hidden="true">夜</span><small>NIGHT</small><strong>村へ帰り、眠って次の朝へ</strong></li>
-      </ol>
+  <section class="season" data-season="summer" aria-labelledby="summer-heading">
+    <div class="band" data-band data-walkers="009 011 027 025" data-fall="leaf" aria-hidden="true">
+      <img class="band-sky" src="assets/sky/sky-summer.webp" width="2064" height="512" alt="" loading="lazy">
+      <span class="band-kanji">夏</span>
+    </div>
+    <div class="season-body">
+      <div class="section-inner">
+        <article class="feature is-flip">
+          <figure class="feature-shot"><img src="assets/scenes/04_farm-thumb.webp" srcset="assets/scenes/04_farm-thumb.webp 960w, assets/scenes/04_farm.webp 1920w" sizes="(min-width: 900px) 640px, 92vw" width="960" height="540" alt="水路と作物のある畑。魔物が持ち場で働く村の農場" loading="lazy"></figure>
+          <div class="feature-body">
+            <p class="season-tag"><span class="season-seal" aria-hidden="true">夏</span><span class="season-word">暮らし</span><small>RANCH LIFE</small></p>
+            <h3 id="summer-heading">牧場と畑で、魔物が働く。</h3>
+            <p>畑や小屋、鉱山など、魔物に得意な持ち場を任せて暮らしを育てます。</p>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
-  <section class="section gallery" id="screenshots" aria-labelledby="gallery-heading">
+  <section class="season" data-season="autumn" aria-labelledby="autumn-heading">
+    <div class="band" data-band data-walkers="007 023 029" data-fall="maple" aria-hidden="true">
+      <img class="band-sky" src="assets/sky/sky-autumn.webp" width="2064" height="512" alt="" loading="lazy">
+      <span class="band-kanji">秋</span>
+    </div>
+    <div class="season-body">
+      <div class="section-inner">
+        <article class="feature">
+          <figure class="feature-shot"><img src="assets/scenes/03_altar-thumb.webp" srcset="assets/scenes/03_altar-thumb.webp 960w, assets/scenes/03_altar.webp 1920w" sizes="(min-width: 900px) 640px, 92vw" width="960" height="540" alt="祭壇で二匹の魔物を配合し、生まれる魔物を見る画面" loading="lazy"></figure>
+          <div class="feature-body">
+            <p class="season-tag"><span class="season-seal" aria-hidden="true">秋</span><span class="season-word">配合</span><small>BREEDING</small></p>
+            <h3 id="autumn-heading">祭壇で配合し、新しい仲間へ。</h3>
+            <p>二匹の魔物から、新しい魔物が生まれます。出会いを重ねて図鑑を埋めよう。</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 図鑑のタイル。魔物の画像は journey.js が足す（assets/journey-data.js にある種族だけ）。
+       data-total は図鑑全体の数、data-tiles は並べるタイルの数、data-mark は未発見のタイルに出す文字 -->
+  <section class="season" data-season="winter" aria-labelledby="winter-heading">
+    <div class="band" data-band data-walkers="031 001" data-fall="snow" aria-hidden="true">
+      <img class="band-sky" src="assets/sky/sky-winter.webp" width="2064" height="512" alt="" loading="lazy">
+      <span class="band-kanji">冬</span>
+    </div>
+    <div class="season-body">
+      <div class="section-inner">
+        <div class="dex-head">
+          <p class="season-tag"><span class="season-seal" aria-hidden="true">冬</span><span class="season-word">図鑑</span><small>MONSTERPEDIA</small></p>
+          <h3 id="winter-heading">出会いを重ねて、図鑑を埋めよう。</h3>
+        </div>
+        <div class="dex" data-dex data-total="300" data-tiles="40" data-mark="？" data-label-unknown="まだ見つけていない魔物。押すと鈴を鳴らします" data-label-none="ここでは会えない魔物">
+          <p class="dex-hint">「？」を押すと鈴が鳴り、仲間が見つかります。</p>
+          <p class="dex-count" aria-live="polite">見つけた <strong data-dex-found>12</strong> / 300</p>
+          <ul class="dex-grid" data-dex-grid aria-label="図鑑。矢印キーで移動できます"></ul>
+          <p class="dex-name" data-dex-name aria-live="polite">&nbsp;</p>
+          <p class="dex-note" data-dex-note hidden>ここで会えるのは <span data-dex-here>24</span> 種まで。のこり <span data-dex-rest>276</span> 種はゲームの中で見つけてください。</p>
+          <noscript><img class="dex-fallback" src="assets/monsters-parade.webp" width="2112" height="128" alt="こもれび村のまわりで出会える魔物たち" loading="lazy"></noscript>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- いつもの一日。journey のときはスクロールに合わせて朝の空が星空へ変わる -->
+  <section class="day" id="day" aria-labelledby="daily-heading">
+    <div class="day-pin">
+      <div class="day-sky" aria-hidden="true">
+        <img class="day-sky-img" data-sky="morning" src="assets/sky/sky-spring.webp" width="2064" height="512" alt="" loading="lazy">
+        <img class="day-sky-img" data-sky="noon" src="assets/sky/sky-summer.webp" width="2064" height="512" alt="" loading="lazy">
+        <img class="day-sky-img" data-sky="dusk" src="assets/sky/sky-autumn.webp" width="2064" height="512" alt="" loading="lazy">
+        <img class="day-sky-img" data-sky="night" src="assets/sky/sky-night.webp" width="2064" height="512" alt="" loading="lazy">
+        <i class="day-sun"></i>
+        <i class="day-moon"></i>
+        <i class="day-land day-land-day"></i>
+        <i class="day-land day-land-night"></i>
+      </div>
+      <div class="section-inner day-inner">
+        <div class="section-heading"><p class="section-index">02　A DAY IN KOMOREBI</p><h2 id="daily-heading">牧場から冒険へ。いつもの一日。</h2><p class="section-lede">朝に決めた仕事が、夜の帰りを待っています。</p></div>
+        <ol class="day-route" aria-label="朝から夜への一日の流れ">
+          <li class="day-stop"><span class="day-seal" aria-hidden="true">朝</span><small>MORNING</small><strong>牧場の仕事を決める</strong></li>
+          <li class="day-stop"><span class="day-seal" aria-hidden="true">昼</span><small>DAY</small><strong>仲間と冒険へ出かける</strong></li>
+          <li class="day-stop"><span class="day-seal" aria-hidden="true">夜</span><small>NIGHT</small><strong>村へ帰り、眠って次の朝へ</strong></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section gallery" id="screenshots" data-tone="dark" aria-labelledby="gallery-heading">
     <div class="section-inner">
       <div class="section-heading"><p class="section-index">03　SCREENSHOTS</p><h2 id="gallery-heading">こもれび村で待つ、仲間と景色。</h2><p class="section-lede">画像を選ぶと大きく表示します。</p></div>
       <div class="gallery-grid">
@@ -146,24 +292,9 @@
     </div>
   </section>
 
-  <section class="section seasons" aria-labelledby="seasons-heading">
+  <section class="section demo" id="demo" data-tone="dark" aria-labelledby="demo-heading">
     <div class="section-inner">
-      <div class="section-heading"><p class="section-index">04　SEASONS RETURN</p><h2 id="seasons-heading">灰色の村に、春の色を。</h2><p class="section-lede">季節が来なくなったこもれび村。魔物と歩む日々が、止まった景色を少しずつ変えていきます。</p></div>
-      <div class="compare" data-compare>
-        <img class="compare-after" src="assets/scenes/01_spring-village-thumb.webp" srcset="assets/scenes/01_spring-village-thumb.webp 960w, assets/scenes/01_spring-village.webp 1920w" sizes="(min-width: 1040px) 980px, 92vw" width="960" height="540" alt="春のこもれび村。花の咲く道と色づいた大樹。" loading="lazy">
-        <img class="compare-before" src="assets/scenes/06_gray-village-thumb.webp" srcset="assets/scenes/06_gray-village-thumb.webp 960w, assets/scenes/06_gray-village.webp 1920w" sizes="(min-width: 1040px) 980px, 92vw" width="960" height="540" alt="灰色のこもれび村。大樹や家々が色を失っている。" loading="lazy">
-        <span class="compare-tag compare-tag-before">季節を失った村</span>
-        <span class="compare-tag compare-tag-after">春の訪れた村</span>
-        <span class="compare-handle" aria-hidden="true"></span>
-        <input class="compare-range" type="range" min="0" max="100" step="0.1" value="50" aria-label="灰色の村と春の村を見比べる">
-      </div>
-      <p class="compare-hint">つまみを左右に動かすと、二つの村を見比べられます。</p>
-    </div>
-  </section>
-
-  <section class="section demo" id="demo" aria-labelledby="demo-heading">
-    <div class="section-inner">
-      <div class="section-heading"><p class="section-index">05　FREE DEMO</p><h2 id="demo-heading">まずは無料体験版から。</h2></div>
+      <div class="section-heading"><p class="section-index">04　FREE DEMO</p><h2 id="demo-heading">まずは無料体験版から。</h2></div>
       <div class="demo-panel">
         <div class="demo-main">
           <span class="demo-badge">FREE DEMO</span>
@@ -181,66 +312,75 @@
         </div>
       </div>
 
+      <!-- 参加手順は折りたたんである。#android-test で開いたときと上のリンクを押したときは開く（journey.js） -->
       <div class="test-guide" id="android-test">
         <h3>Android 版テスター募集中</h3>
-        <p>Google Play のクローズドテストとして、体験版を無料で先に遊べます。Android のスマホと Google アカウントが必要です。次の順に進めてください。</p>
-        <ol class="test-steps">
-          <li><strong>Google グループに参加する</strong><span>Google Play で使っているアカウントで参加してください。</span><a class="button button-primary" href="https://groups.google.com/g/tamerslife-demo-android-tester">グループを開く</a></li>
-          <li><strong>テストに参加する</strong><span>同じアカウントで開きます。画面は英語で出ますが、そのままで大丈夫です。「Become a tester」（テスターになる）を押し、緑の「You are a tester.」が出たら完了です。</span><a class="button button-primary" href="https://play.google.com/apps/testing/com.tanashun.tamerslife.demo">テスト参加ページを開く</a></li>
-          <li><strong>インストールする</strong><span>「テスターになる」を押した後に開けます。</span><a class="store-badge-link" href="https://play.google.com/store/apps/details?id=com.tanashun.tamerslife.demo"><img class="store-badge" src="assets/badges/google-play-ja.png" width="181" height="70" alt="Google Play で手に入れよう"></a></li>
-        </ol>
-        <ul class="demo-facts">
-          <li>お願い: 参加してから 14 日間は、テストから抜けず、アプリを入れたままにしてください。</li>
-          <li>お住まいの国・地域によっては参加できないことがあります。</li>
-          <li>感想・不具合・参加できないときは <a href="mailto:tamerslife-inquiry@googlegroups.com">tamerslife-inquiry@googlegroups.com</a> へ。</li>
-        </ul>
+        <details>
+        <summary class="guide-toggle"><span class="guide-closed">参加方法を見る</span><span class="guide-open">閉じる</span></summary>
+        <div class="guide-body">
+          <p>Google Play のクローズドテストとして、体験版を無料で先に遊べます。Android のスマホと Google アカウントが必要です。次の順に進めてください。</p>
+          <ol class="test-steps">
+            <li><strong>Google グループに参加する</strong><span>Google Play で使っているアカウントで参加してください。</span><a class="button button-primary" href="https://groups.google.com/g/tamerslife-demo-android-tester">グループを開く</a></li>
+            <li><strong>テストに参加する</strong><span>同じアカウントで開きます。画面は英語で出ますが、そのままで大丈夫です。「Become a tester」（テスターになる）を押し、緑の「You are a tester.」が出たら完了です。</span><a class="button button-primary" href="https://play.google.com/apps/testing/com.tanashun.tamerslife.demo">テスト参加ページを開く</a></li>
+            <li><strong>インストールする</strong><span>「テスターになる」を押した後に開けます。</span><a class="store-badge-link" href="https://play.google.com/store/apps/details?id=com.tanashun.tamerslife.demo"><img class="store-badge" src="assets/badges/google-play-ja.png" width="181" height="70" alt="Google Play で手に入れよう" loading="lazy"></a></li>
+          </ol>
+          <ul class="demo-facts">
+            <li>お願い: 参加してから 14 日間は、テストから抜けず、アプリを入れたままにしてください。</li>
+            <li>お住まいの国・地域によっては参加できないことがあります。</li>
+            <li>感想・不具合・参加できないときは <a href="mailto:tamerslife-inquiry@googlegroups.com">tamerslife-inquiry@googlegroups.com</a> へ。</li>
+          </ul>
+        </div>
+        </details>
       </div>
     </div>
   </section>
 
-  <section class="section devices" aria-labelledby="devices-heading">
-    <div class="section-inner">
-      <div class="section-heading"><p class="section-index">06　PLATFORMS &amp; LANGUAGES</p><h2 id="devices-heading">あなたの画面で、仲間との旅を。</h2><p class="section-lede">ひとりで遊ぶ、オフラインのモンスター育成RPGです。</p></div>
-      <ul class="device-list">
-        <li class="device-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2"></rect><path d="M10 18.5h4"></path></svg><span>iPhone</span></li>
-        <li class="device-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="2"></rect><path d="M8 17h8"></path></svg><span>iPad</span></li>
-        <li class="device-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8 5 4M17 8l2-4"></path><rect x="4" y="7" width="16" height="13" rx="3"></rect><path d="M8 12h.01M16 12h.01M2 10v6M22 10v6"></path></svg><span>Android</span></li>
-        <li class="device-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="1"></rect><path d="M8 21h8M12 17v4"></path></svg><span>Windows</span></li>
-        <li class="device-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="1"></rect><path d="M7 21h10M12 17v4"></path></svg><span>Mac</span></li>
-      </ul>
-      <div class="language-facts"><span>日本語</span><span>English</span><span>1人用</span><span>オフライン</span><span>広告なし・アプリ内課金なし</span></div>
+  <section class="section stores" id="stores" data-tone="dark" aria-labelledby="stores-heading">
+    <div class="stores-sky" aria-hidden="true" data-fall="firefly">
+      <img class="stores-sky-img" src="assets/sky/sky-night.webp" width="2064" height="512" alt="" loading="lazy">
     </div>
-  </section>
-
-  <section class="section stores" id="stores" aria-labelledby="stores-heading">
     <div class="section-inner">
       <img class="closing-logo" src="assets/logo.webp" width="960" height="480" alt="" loading="lazy">
-      <div class="section-heading"><p class="section-index">07　STORES</p><h2 id="stores-heading" data-live-when="appStore" data-live-text="App Store で配信中です。">ストアページは準備中です。</h2><p class="section-lede" data-live-when="appStore" data-live-text="iPhone・iPad 版は App Store で配信中です。Android は先行販売中、Steam は準備中です。">テイマーズライフは開発中です。Steam・App Store・Google Playで配信予定です。</p></div>
+      <div class="section-heading"><p class="section-index">05　STORES</p><h2 id="stores-heading" data-live-when="appStore" data-live-text="App Store で配信中です。">ストアページは準備中です。</h2><p class="section-lede" data-live-when="appStore" data-live-text="iPhone・iPad 版は App Store で配信中です。Android は先行販売中、Steam は準備中です。">テイマーズライフは開発中です。Steam・App Store・Google Playで配信予定です。</p></div>
+      <div class="store-grid">
+        <button class="store-card" type="button" data-destination="appStore" data-badge="assets/badges/app-store-ja.svg" data-badge-alt="App Store からダウンロード" disabled><strong>App Store</strong><span data-live-when="appStore" data-live-text="iPhone・iPad">準備中</span></button>
+        <button class="store-card has-badge" type="button" data-destination="googlePlay" disabled><img class="store-badge" src="assets/badges/google-play-ja.png" width="181" height="70" alt="Google Play で手に入れよう" loading="lazy"><span>テスター参加後に開けます</span></button>
+        <button class="store-card" type="button" data-destination="steam" disabled><strong>Steam</strong><span>準備中</span></button>
+      </div>
       <div class="test-guide" id="android-buy">
         <h3>Android 版（製品版）を先に遊ぶ</h3>
-        <p>Google Play のクローズドテストとして、製品版を販売しています（日本は 2,000 円）。Android のスマホと Google アカウントが必要です。次の順に進めてください。</p>
-        <ol class="test-steps">
-          <li><strong>Google グループに参加する</strong><span>Google Play で使っているアカウントで参加してください。</span><a class="button button-primary" href="https://groups.google.com/g/tamerslife-android-tester">グループを開く</a></li>
-          <li><strong>テストに参加する</strong><span>同じアカウントで開きます。画面は英語で出ますが、そのままで大丈夫です。「Become a tester」（テスターになる）を押し、緑の「You are a tester.」が出たら完了です。</span><a class="button button-primary" href="https://play.google.com/apps/testing/com.tanashun.tamerslife">テスト参加ページを開く</a></li>
-          <li><strong>購入してインストールする</strong><span>「テスターになる」を押した後に開けます。</span><a class="store-badge-link" href="https://play.google.com/store/apps/details?id=com.tanashun.tamerslife"><img class="store-badge" src="assets/badges/google-play-ja.png" width="181" height="70" alt="Google Play で手に入れよう"></a></li>
-        </ol>
-        <ul class="demo-facts">
-          <li>お願い: 参加してから 14 日間は、テストから抜けず、アプリを入れたままにしてください。</li>
-          <li>今は日本と米国の方が参加できます。</li>
-          <li>体験版のセーブデータは、同じ端末なら引き継げます（「花の夢」に入る前まで）。</li>
-          <li>不具合や参加できないときは <a href="mailto:tamerslife-inquiry@googlegroups.com">tamerslife-inquiry@googlegroups.com</a> へ。</li>
-        </ul>
+        <details>
+        <summary class="guide-toggle"><span class="guide-closed">参加方法を見る</span><span class="guide-open">閉じる</span></summary>
+        <div class="guide-body">
+          <p>Google Play のクローズドテストとして、製品版を販売しています（日本は 2,000 円）。Android のスマホと Google アカウントが必要です。次の順に進めてください。</p>
+          <ol class="test-steps">
+            <li><strong>Google グループに参加する</strong><span>Google Play で使っているアカウントで参加してください。</span><a class="button button-primary" href="https://groups.google.com/g/tamerslife-android-tester">グループを開く</a></li>
+            <li><strong>テストに参加する</strong><span>同じアカウントで開きます。画面は英語で出ますが、そのままで大丈夫です。「Become a tester」（テスターになる）を押し、緑の「You are a tester.」が出たら完了です。</span><a class="button button-primary" href="https://play.google.com/apps/testing/com.tanashun.tamerslife">テスト参加ページを開く</a></li>
+            <li><strong>購入してインストールする</strong><span>「テスターになる」を押した後に開けます。</span><a class="store-badge-link" href="https://play.google.com/store/apps/details?id=com.tanashun.tamerslife"><img class="store-badge" src="assets/badges/google-play-ja.png" width="181" height="70" alt="Google Play で手に入れよう" loading="lazy"></a></li>
+          </ol>
+          <ul class="demo-facts">
+            <li>お願い: 参加してから 14 日間は、テストから抜けず、アプリを入れたままにしてください。</li>
+            <li>今は日本と米国の方が参加できます。</li>
+            <li>体験版のセーブデータは、同じ端末なら引き継げます（「花の夢」に入る前まで）。</li>
+            <li>不具合や参加できないときは <a href="mailto:tamerslife-inquiry@googlegroups.com">tamerslife-inquiry@googlegroups.com</a> へ。</li>
+          </ul>
+        </div>
+        </details>
       </div>
-      <div class="store-grid">
-        <button class="store-card" type="button" data-destination="steam" disabled><strong>Steam</strong><span>準備中</span></button>
-        <button class="store-card" type="button" data-destination="appStore" data-badge="assets/badges/app-store-ja.svg" data-badge-alt="App Store からダウンロード" disabled><strong>App Store</strong><span data-live-when="appStore" data-live-text="iPhone・iPad">準備中</span></button>
-        <button class="store-card has-badge" type="button" data-destination="googlePlay" disabled><img class="store-badge" src="assets/badges/google-play-ja.png" width="181" height="70" alt="Google Play で手に入れよう"><span>テスター参加後に開けます</span></button>
+      <div class="platforms" aria-labelledby="devices-heading">
+        <p class="platforms-lede" id="devices-heading">あなたの画面で、仲間との旅を。</p>
+        <ul class="chip-list" aria-label="対応機種">
+          <li>iPhone</li><li>iPad</li><li>Android</li><li>Windows</li><li>Mac</li>
+        </ul>
+        <ul class="chip-list chip-list-quiet" aria-label="言語と遊び方">
+          <li>日本語</li><li>English</li><li>1人用</li><li>オフライン</li><li>広告なし・アプリ内課金なし</li>
+        </ul>
       </div>
       <p class="closing-action"><a class="button button-primary" href="#demo">無料体験版を見る</a></p>
     </div>
   </section>
 </main>
-<footer class="site-footer">
+<footer class="site-footer" data-tone="dark">
   <div class="footer-inner">
     <nav class="footer-links" aria-label="関連ページ">
       <a href="privacy/">プライバシーポリシー</a>
