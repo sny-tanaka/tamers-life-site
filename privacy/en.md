@@ -3,7 +3,7 @@
 
 # Tamer's Life Privacy Policy
 
-Last updated: December 7, 2026
+Last updated: December 26, 2026
 
 This page explains how player information is handled in the games "Tamer's Life" and "Tamer's Life Demo" (iPhone, Android, Windows, and Mac; "the game" below).
 
@@ -17,6 +17,7 @@ This page explains how player information is handled in the games "Tamer's Life"
 - The game does not use location, the camera, the microphone, contacts, or photos.
 - Save data and settings are stored only on your device.
 - In the full game only, unlocked achievements are sent to the game service of your store (Game Center, Google Play Games, or Steam). See section 3. The demo does not send achievements.
+- The full game on iPhone, and both the full game and the demo on Android, ask the app store whether a new version is available. See section 3.
 
 ## 2. What is stored on your device (never sent anywhere)
 
@@ -24,10 +25,11 @@ This page explains how player information is handled in the games "Tamer's Life"
 |---|---|
 | Save data | Your progress, the names you give the hero and your monsters, play time, and similar records |
 | Settings | Volume, language, control method, screen orientation, and so on |
+| Update check | The date of the last check, the new version that was found, and the version you responded to |
 
 These stay in the game's own storage on your device. They are not sent to the developer or to any third party.
 
-## 3. What is sent to third-party services (achievements in the full game only)
+## 3. What is sent to third-party services
 
 When you meet the conditions for an achievement, the full game reports it to the game service on the device you are playing on. What is sent is which achievement you unlocked (the achievement's ID). The achievement is recorded on the account that is signed in to that service on your device. You can play the game as usual without signing in or without using the service.
 
@@ -40,7 +42,9 @@ The game does not retrieve your nickname, avatar, friends list, or email address
 | Windows and Mac (full game) | Valve's Steam | https://store.steampowered.com/privacy_agreement/ |
 
 - To run their services, these providers may handle information (such as account information, usage, and diagnostic information) through their own components. That handling is governed by each provider's privacy policy.
-- The demo does not include the components that connect to these services.
+- To find out whether a new version is available, the full game on iPhone contacts Apple’s App Store about once a day. It sends only this game’s App Store ID. It does not send your play records, names, or any identifier for your device. As with any internet connection, Apple receives your IP address, which is handled under Apple’s Privacy Policy (https://www.apple.com/legal/privacy/en-ww/). You can play the game as usual without an internet connection.
+- For the same purpose, both the full game and the demo on Android contact Google Play about once a day. A component provided by Google sends Google the game’s version and information about which parts of the game are installed. The game does not pass on your play records or names. This is handled under Google’s Privacy Policy (https://policies.google.com/privacy).
+- The demo does not include the components that connect to the game services used for achievements.
 
 ## 4. Information handled by the stores and distribution systems
 
