@@ -3,12 +3,12 @@
 
 # テイマーズライフ プライバシーポリシー
 
-最終更新日: 2026-12-26
+最終更新日: 2026-12-27
 
 このページは、ゲーム「テイマーズライフ」と「テイマーズライフ 体験版」（iPhone・Android・Windows・Mac。以下「このゲーム」）での、遊ぶ人の情報の扱いを説明します。
 
 - 運営者（開発者）: 田中駿也
-- 問い合わせ先: tamerslife-inquiry@googlegroups.com
+- 問い合わせ先: 公式X [@tamerslife2026](https://x.com/tamerslife2026){:target="_blank" rel="noopener"}、メール tamerslife-inquiry@googlegroups.com
 
 ## 1. まとめ
 
@@ -53,6 +53,8 @@
 ## 5. 問い合わせで受け取る情報
 
 問い合わせをいただいたときは、連絡先（メールアドレスなど）と問い合わせの中身を受け取ります。返事と不具合の調査のためだけに使い、第三者には渡しません。
+
+X から問い合わせをいただいたときは、X のアカウント名などと問い合わせの中身を受け取ります。X の側での情報の扱いは、X 社のプライバシーポリシー（[https://x.com/privacy](https://x.com/privacy){:target="_blank" rel="noopener"}）に従います。
 
 ## 6. 子どもの情報
 

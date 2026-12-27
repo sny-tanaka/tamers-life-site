@@ -3,12 +3,12 @@
 
 # Tamer's Life Privacy Policy
 
-Last updated: December 26, 2026
+Last updated: December 27, 2026
 
 This page explains how player information is handled in the games "Tamer's Life" and "Tamer's Life Demo" (iPhone, Android, Windows, and Mac; "the game" below).
 
 - Developer: Shunya Tanaka
-- Contact: tamerslife-inquiry@googlegroups.com
+- Contact: Official X [@tamerslife2026](https://x.com/tamerslife2026){:target="_blank" rel="noopener"}, or email tamerslife-inquiry@googlegroups.com
 
 ## 1. Summary
 
@@ -53,6 +53,8 @@ The game is distributed through the App Store, TestFlight, Google Play, and Stea
 ## 5. Information received when you contact the developer
 
 If you contact the developer, the developer receives your contact details (such as your email address) and the content of your message. They are used only to reply and to investigate problems, and are not given to third parties.
+
+If you contact the developer through X, the developer receives your X account name and similar details, and the content of your message. Information on X is handled under the Privacy Policy of X ([https://x.com/privacy](https://x.com/privacy){:target="_blank" rel="noopener"}).
 
 ## 6. Children's information
 
