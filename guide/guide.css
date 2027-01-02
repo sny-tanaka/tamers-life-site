@@ -212,3 +212,12 @@ details > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
   .stack td { padding: 2px 0; text-align: left !important; } .stack td[data-l]::before { content: attr(data-l); display: inline-block; min-width: 5.5em; margin-right: 6px; font-size: 12px; font-weight: 700; color: var(--muted); } .stack td:empty { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: auto; } }
+
+/* ホームの項目 */
+.menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.menu a { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 6px 12px 6px 8px; color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: #fffaf0c7; }
+.menu a:hover { border-color: var(--vermilion); background: var(--paper-bright); }
+.menu img { flex: none; width: 46px; height: 46px; object-fit: contain; image-rendering: pixelated; }
+.menu b { font-size: 15px; line-height: 1.4; }
+@media (max-width: 640px) { .menu { grid-template-columns: 1fr 1fr; } .menu a { padding: 4px 6px; gap: 6px; } .menu img { width: 36px; height: 36px; } .menu b { font-size: 14px; } }
+@media (max-width: 640px) { .menu b { font-size: 13px; } .hero { min-height: 150px; padding: 16px; } .hero p { font-size: 13px; } }
