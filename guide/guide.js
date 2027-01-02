@@ -60,8 +60,6 @@
   /** 1体目 a・2体目 b を、この順で置いたときに生まれる魔物（種族どうし → 片方が系統 → 系統どうし → 早見表） */
   const child = (a, b) => pairOf.get(a.n + "×" + b.n) || pairOf.get(a.n + "×" + b.f[0]) || pairOf.get(a.f[0] + "×" + b.n) || pairOf.get(a.f[0] + "×" + b.f[0]) || G.table[F.indexOf(a.f[0])][F.indexOf(b.f[0])];
   const isTop = m => m.top || (m.from && M.get(m.from).top);
-  const same = m => isTop(m) ? null : m.from || m.n;
-  const candidates = (a, b) => { const out = new Map(); [[child(a, b), "組み合わせ"], [child(b, a), "組み合わせ"], [same(a), "親と同じ種族"], [same(b), "親と同じ種族"]].forEach(([n, why]) => { if (n && !out.has(n)) out.set(n, why); }); return [...out]; };
   const ways = m => { const w = []; if (m.w.length) w.push("wild"); if (m.from) w.push("evo"); if (namedOf.has(m.n) || gridOf.has(m.n)) w.push("breed"); if (m.h) w.push("hana"); return w; };
   const WAY = { wild: "野生", evo: "進化", breed: "配合", hana: "花根の迷宮" };
   const tag = w => `<span class="tag ${w}">${WAY[w]}</span>`;
@@ -114,7 +112,7 @@
     const tile = ([h, t, x]) => `<a href="#/${h}">${icon(x)}<b>${t}</b></a>`, boss = n => `img/boss/${n}.png`;
     const tip = (id, x) => [`tips/${id}`, T.get(id).t, x];
     const MENU = [
-      ["魔物", [["monsters", "魔物一覧", mi(1)], ["breed", "配合チャート", mi(291)], ["breed/pair", "配合シミュレーター", mi(21)], ["breed/table", "系統配合表", mi(61)], tip("evo", mi(2)), tip("catch", mi(5))]],
+      ["魔物", [["monsters", "魔物一覧", mi(1)], ["breed", "配合チャート", mi(291)], ["breed/table", "系統配合表", mi(61)], tip("evo", mi(2)), tip("catch", mi(5))]],
       ["装備・アイテム", [["gear", "最強装備", boss("ツクモヨロイ")], ["recipes", "レシピ一覧", mi(120)], ["items", "アイテム一覧", mi(150)], tip("forge", mi(200))]],
       ["マップ・ボス", [["places", "マップ一覧", boss("ハナウララ")], ["bosses", "ボス一覧", boss("カカシオー")], tip("start", boss("ライウンガ")), ["quests", "縁の頼み一覧", mi(90)]]],
       ["育成・お金", ["level", "money", "jobs", "farm"].map((id, i) => tip(id, mi([30, 110, 180, 45][i])))],
@@ -182,7 +180,7 @@ ${evos.length ? `<h2>進化先</h2>${evos.map(e => `<div class="card way"><h3>${
 
   /* ---------- 配合チャート ---------- */
   let chosen = {}, chartGoal = 0;
-  const breedTabs = now => `<div class="chips" style="margin:10px 0 16px">${[["breed", "配合チャート"], ["breed/pair", "配合シミュレーター"], ["breed/table", "系統配合表"], ["tips/breed", "配合の仕様"]].map(([h, l]) => `<a href="#/${h}"${now === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</div>`;
+  const breedTabs = now => `<div class="chips" style="margin:10px 0 16px">${[["breed", "配合チャート"], ["breed/table", "系統配合表"], ["tips/breed", "配合の仕様"]].map(([h, l]) => `<a href="#/${h}"${now === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</div>`;
   function breed(q) {
     page("配合チャート", `<h1>配合チャート</h1><p class="lead">作りたい魔物を選ぶと、必要な組み合わせを、野生で仲間にできる魔物までさかのぼって確認できます。</p>${breedTabs("breed")}${filterBar([["q", "作りたい魔物の名前", null, q.q], ["f", "系統", [["", "すべて"], ...F.map(f => [f, f])], q.f], ["g", "魔物の種類", [["top", "配合限定の魔物とその進化"], ["nowild", "野生では出ない魔物"], ["all", "すべて"]], q.g || "top"]])}<p class="count" id="count" aria-live="polite"></p><div class="mgrid" id="list"></div>`);
     bindFilters("breed", q, () => {
@@ -213,13 +211,8 @@ ${evos.length ? `<h2>進化先</h2>${evos.map(e => `<div class="card way"><h3>${
     const tree = node(m.n, "0", null, []);
     page(`${m.n}の配合チャート`, `${crumb("breed", "配合チャート")}<h1>${m.n}の配合チャート</h1><p class="lead">手間の少ない作り方を表示しています。選択欄がある魔物は、別の入手方法に切り替えられます。</p>
 <div class="card"><p><b>配合 ${breeds}回・進化 ${evos}回</b></p><p>最初に用意する魔物: <span class="mlist">${[...need].map(([n, c]) => ml(n) + (c > 1 ? `×${c}` : "")).join(" ")}</span></p></div><div class="chart more">${tree}</div>
-<p class="small">「どれでもOK」と表示された魔物は、同じ系統の別の魔物でも代わりになります。ただし、特定の組み合わせに当てはまる2体だと、別の魔物が生まれます。手持ちの魔物で確かめたいときは「配合シミュレーター」を使ってください。</p><p class="more chips"><a href="#/breed/pair">配合シミュレーター</a><a href="#/m/${m.i}">${m.n}の詳細</a></p>`);
+<p class="small">「どれでもOK」と表示された魔物は、同じ系統の別の魔物でも代わりになります。ただし、特定の組み合わせに当てはまる2体だと、別の魔物が生まれます。</p><p class="more chips"><a href="#/m/${m.i}">${m.n}の詳細</a></p>`);
     $$("[data-path]", main).forEach(el => el.addEventListener("change", () => { const path = el.dataset.path, x = $(".chart").scrollLeft; chosen[path] = +el.value; chart(id); $(".chart").scrollLeft = x; $(`[data-path="${path}"]`)?.focus({ preventScroll: true }); }));
-  }
-  function pair(q) {
-    const list = [["", "選んでください"], ...[...G.monsters].sort((a, b) => a.n.localeCompare(b.n, "ja")).map(m => [m.i, `${m.n}（${m.f.join("・")}）`])];
-    page("配合シミュレーター", `<h1>配合チャート</h1>${breedTabs("breed/pair")}<p class="lead">2体を選ぶと、配合で生まれる魔物の候補が表示されます。</p><div class="pair"><label>1体目<select data-k="a">${options(list, q.a)}</select></label><label>2体目<select data-k="b">${options(list, q.b)}</select></label></div><div id="out" class="more" aria-live="polite"></div>`);
-    bindFilters("breed/pair", q, () => { const a = MI.get(+q.a), b = MI.get(+q.b); $("#out").innerHTML = a && b ? `<h2>生まれる魔物</h2><div class="mgrid">${candidates(a, b).map(([n, why]) => mcard(M.get(n), why)).join("")}</div>` : ""; });
   }
   function grid() {
     page("系統配合表", `<h1>配合チャート</h1>${breedTabs("breed/table")}<p class="lead">特定の組み合わせに当てはまらない2体からは、系統の組み合わせに応じてこの魔物が生まれます。縦が1体目、横が2体目です。</p><div class="scroll"><table class="grid10"><thead><tr><th>1＼2</th>${F.map(f => `<th>${fam(f)}</th>`).join("")}</tr></thead><tbody>${G.table.map((r, i) => `<tr><th>${fam(F[i])}</th>${r.map(n => `<td><a href="#/m/${M.get(n).i}">${pic(M.get(n), 38, "")}${n}</a></td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
@@ -407,7 +400,7 @@ ${b.re.length ? `<h2>クリア後の再戦</h2>${table(["戦い", "Lv", "手に�
     const raw = location.hash.replace(/^#\/?/, ""), [path, query = ""] = raw.split("?"), q = Object.fromEntries(new URLSearchParams(query));
     let parts; try { parts = path.split("/").map(decodeURIComponent); } catch { parts = [""]; }
     const [a, b] = parts;
-    const view = { "": home, monsters: () => monsters(q), m: () => monster(b), breed: () => b === "pair" ? pair(q) : b === "table" ? grid() : b ? chart(b) : breed(q), places, p: () => place(b), gear: () => gear(q), recipes: () => recipes(q), items: () => items(q), i: () => itemPage(b), bosses, b: () => boss(b), quests: () => quests(b), tips: () => b ? tip(b) : tips() }[a] || home;
+    const view = { "": home, monsters: () => monsters(q), m: () => monster(b), breed: () => b === "table" ? grid() : b ? chart(b) : breed(q), places, p: () => place(b), gear: () => gear(q), recipes: () => recipes(q), items: () => items(q), i: () => itemPage(b), bosses, b: () => boss(b), quests: () => quests(b), tips: () => b ? tip(b) : tips() }[a] || home;
     now = raw; view();
     const tab = { m: "monsters", p: "places", b: "bosses", i: GEAR.has(b) ? "gear" : R.has(b) ? "recipes" : "items" }[a] || a || "";
     $("#tabs").innerHTML = TABS.map(([h, l]) => `<a href="#/${h}"${h === tab ? ' aria-current="page"' : ""}>${l}</a>`).join("");
@@ -419,5 +412,5 @@ ${b.re.length ? `<h2>クリア後の再戦</h2>${table(["戦い", "Lv", "手に�
   addEventListener("hashchange", () => { route(); if (document.documentElement.classList.contains("agreed") && document.activeElement === document.body) main.focus({ preventScroll: true }); });
   solve();
   route();
-  window.GUIDE_CHECK = { candidates, child, methods, cost };
+  window.GUIDE_CHECK = { child, methods, cost };
 })();

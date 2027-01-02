@@ -42,8 +42,8 @@ html:not(.agreed) #page { visibility: hidden; }
 /* 上の帯 */
 .top { position: sticky; z-index: 20; top: 0; color: var(--paper); background: linear-gradient(#3c2a1e, #2b1e16); border-bottom: 2px solid var(--gold); }
 .top-row { display: flex; align-items: center; gap: 18px; max-width: 1180px; margin: 0 auto; padding: 9px 20px 5px; }
-.brand { display: grid; line-height: 1.25; color: var(--paper); text-decoration: none; white-space: nowrap; }
-.brand span { font-size: 11px; letter-spacing: .12em; color: var(--gold); }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--paper); text-decoration: none; white-space: nowrap; }
+.brand img { display: block; width: auto; height: 50px; margin: -2px 0; }
 .brand b { font: 400 20px/1.3 var(--display); }
 .brand:hover { color: #fff; }
 .search { position: relative; flex: 1; max-width: 460px; margin-left: auto; }
@@ -158,8 +158,6 @@ details > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
 .node .how { font-size: 13px; line-height: 1.5; color: var(--muted); }
 .node select { width: 100%; max-width: 360px; height: 32px; margin-top: 3px; border: 1px solid #b9a67c; border-radius: 4px; background: var(--paper); font-size: 14px; }
 .any { font-size: 12px; font-weight: 500; color: #7c3c50; }
-.pair { display: grid; gap: 12px; align-items: end; }
-.pair select { width: 100%; height: 44px; border: 1px solid #b9a67c; border-radius: 4px; background: var(--paper-bright); font-size: 16px; }
 .grid10 { min-width: 980px; table-layout: fixed; } .grid10 td, .grid10 th { padding: 4px; text-align: center; font-size: 12px; } .grid10 td img { width: 38px; height: 38px; object-fit: contain; image-rendering: pixelated; display: block; margin: auto; } .grid10 td a { text-decoration: none; color: var(--ink); }
 .grid10 th:first-child { position: sticky; left: 0; width: 62px; z-index: 1; }
 
@@ -191,13 +189,12 @@ details > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
 
 @media (min-width: 860px) {
   .cols.two { grid-template-columns: 1fr 1fr; align-items: start; }
-  .pair { grid-template-columns: 1fr 1fr; }
   .gate-buttons { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 640px) {
   html { scroll-padding-top: 150px; }
   .top-row { flex-wrap: wrap; gap: 6px 12px; padding: 7px 14px 2px; }
-  .brand { flex: 1; } .brand b { font-size: 18px; }
+  .brand { flex: 1; gap: 8px; } .brand img { height: 44px; } .brand b { font-size: 17px; }
   .search { order: 3; flex-basis: 100%; max-width: none; }
   main { padding: 18px 14px 60px; }
   h1 { font-size: 27px; } h2 { font-size: 22px; }
