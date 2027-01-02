@@ -1,0 +1,423 @@
+/* 攻略データベースの画面。data.js（GUIDE）と tips.js（GUIDE_TIPS）を読み、#/… の行き先ごとにページを作る */
+(() => {
+  "use strict";
+  const G = window.GUIDE, TIPS = window.GUIDE_TIPS;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const main = $("#main");
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = n => Number(n).toLocaleString("ja-JP");
+  const by = (list, key) => new Map(list.map(x => [x[key], x]));
+  const store = { get(k) { try { return localStorage.getItem("tamerslife-guide-" + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem("tamerslife-guide-" + k, v); } catch { /* 保存できない設定でも読めるようにする */ } } };
+
+  /* ---------- ネタバレの確認 ---------- */
+  const gate = $("#gate");
+  if (!document.documentElement.classList.contains("agreed")) $("#gate-yes").focus();
+  $("#gate-yes").addEventListener("click", () => { store.set("agree", "1"); document.documentElement.classList.add("agreed"); main.focus({ preventScroll: true }); });
+  gate.addEventListener("keydown", e => {
+    if (e.key !== "Tab") return;
+    const items = $$("button, a", gate), last = items.length - 1, i = items.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); items[last].focus(); } else if (!e.shiftKey && i === last) { e.preventDefault(); items[0].focus(); }
+  });
+
+  /* ---------- 引きやすい形にする ---------- */
+  const M = by(G.monsters, "n"), MI = by(G.monsters, "i"), P = by(G.places, "n"), B = by(G.bosses, "n"), Q = by(G.quests, "id"), R = by(G.recipes, "n"), T = by(TIPS, "id"), GEAR = by(G.gear, "n");
+  const F = G.families, WEAPONS = ["剣", "つえ", "弓", "むち", "鎌"];
+  const RES = ["大弱点", "弱点", "等倍", "耐性", "強耐性", "無効"];
+  const FAMILY_MEMBERS = Object.fromEntries(F.map(f => [f, G.monsters.filter(m => m.f[0] === f)]));
+  const groupsOf = name => Object.entries(G.groups).filter(([, l]) => l.includes(name)).map(([g]) => g);
+  const LOOSE = { "落とし物": "食材になる落とし物", "干物": "好きな干物", "ゆで物": "好きなゆで物" };
+
+  let owned = new Set((store.get("owned") || "").split(",").filter(Boolean).map(Number));
+  const setOwned = (id, on) => { on ? owned.add(id) : owned.delete(id); store.set("owned", [...owned].join(",")); };
+
+  /* ---------- リンクと部品 ---------- */
+  const enc = encodeURIComponent;
+  const href = (k, n) => ({ m: () => `#/m/${M.get(n)?.i}`, i: () => `#/i/${enc(n)}`, p: () => `#/p/${enc(n)}`, b: () => `#/b/${enc(n)}`, q: () => `#/quests/${enc(n)}`, t: () => n === "boss" ? "#/bosses" : `#/tips/${n}` }[k])();
+  const link = (k, n, label) => `<a href="${href(k, n)}">${esc(label || (k === "q" ? `${Q.get(n).s}「${Q.get(n).t}」` : n))}</a>`;
+  const rich = text => esc(text).replace(/\[\[(\w):([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, k, n, l) => link(k, n, l)).replace(/「(<a [^>]*>[^<]*「[^<]*」<\/a>)」/g, "$1");
+  const richHtml = text => text.replace(/\[\[(\w):([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, k, n, l) => link(k, n, l));
+  const pic = (m, size = 84, cls = "pic") => `<img class="${cls}" src="monster-icons/monster_${String(m.i).padStart(3, "0")}.png" width="${size}" height="${size}" alt="" loading="lazy">`;
+  const fam = f => `<img class="fam" src="img/fam${F.indexOf(f) + 1}.png" alt="" width="20" height="20">${f}`;
+  const fams = list => list.map(fam).join(" ");
+  const ml = (n, label) => { const m = M.get(n); return `<a class="ml" href="#/m/${m.i}">${pic(m, 28, "")}${esc(label || n)}</a>`; };
+  const item = (n, c) => (G.items[n] || G.groups[n] || n === "系統のかけら" ? link("i", n) : esc(LOOSE[n] || n)) + (c > 1 ? `×${c}` : "");
+  const mats = list => list.map(([n, c]) => item(n, c || 1)).join("・") || "—";
+  const ul = (list, cls = "list") => list.length ? `<ul class="${cls}">${list.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
+  const table = (head, body, cls = "stack") => `<div class="scroll"><table class="${cls}"><thead><tr>${head.map(h => `<th${/^#/.test(h) ? ' class="num"' : ""}>${h.replace("#", "")}</th>`).join("")}</tr></thead><tbody>${body.map(r => `<tr>${r.map((c, i) => `<td${/^#/.test(head[i]) ? ' class="num"' : ""}${i ? ` data-l="${head[i].replace("#", "")}"` : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const resist = x => `<div class="resist">${[...F, ...G.ailments].map((n, i) => `<div class="r${x[i]}"><b>${n === "デバフ" ? "弱体" : n}</b>${RES[x[i]]}</div>`).join("")}</div>`;
+  const options = (list, now) => list.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(now) ? " selected" : ""}>${esc(l)}</option>`).join("");
+  const page = (title, html) => { document.title = `${title}｜テイマーズライフ 攻略データベース`; main.innerHTML = html; };
+  const crumb = (h, l) => `<p class="crumb"><a href="#/${h}">${l}</a></p>`;
+
+  /* ---------- 入手の方法 ---------- */
+  const CH = G.chapters;
+  const lastCh = m => m.w.length ? Math.min(...m.w.map(w => CH.indexOf(w[5]))) : 9;
+  const namedOf = new Map(), pairOf = new Map();
+  G.named.forEach(([c, a, b]) => { if (!namedOf.has(c)) namedOf.set(c, []); namedOf.get(c).push([a, b]); const k = a + "×" + b; if (!pairOf.has(k)) pairOf.set(k, c); });
+  const gridOf = new Map();
+  G.table.forEach((row, i) => row.forEach((c, j) => { if (!gridOf.has(c)) gridOf.set(c, []); gridOf.get(c).push([F[i], F[j]]); }));
+  /** 1体目 a・2体目 b を、この順で置いたときに生まれる魔物（種族どうし → 片方が系統 → 系統どうし → 早見表） */
+  const child = (a, b) => pairOf.get(a.n + "×" + b.n) || pairOf.get(a.n + "×" + b.f[0]) || pairOf.get(a.f[0] + "×" + b.n) || pairOf.get(a.f[0] + "×" + b.f[0]) || G.table[F.indexOf(a.f[0])][F.indexOf(b.f[0])];
+  const isTop = m => m.top || (m.from && M.get(m.from).top);
+  const same = m => isTop(m) ? null : m.from || m.n;
+  const candidates = (a, b) => { const out = new Map(); [[child(a, b), "組み合わせ"], [child(b, a), "組み合わせ"], [same(a), "親と同じ種族"], [same(b), "親と同じ種族"]].forEach(([n, why]) => { if (n && !out.has(n)) out.set(n, why); }); return [...out]; };
+  const ways = m => { const w = []; if (m.w.length) w.push("wild"); if (m.from) w.push("evo"); if (namedOf.has(m.n) || gridOf.has(m.n)) w.push("breed"); if (m.h) w.push("hana"); return w; };
+  const WAY = { wild: "野生", evo: "進化", breed: "配合", hana: "花根の迷宮" };
+  const tag = w => `<span class="tag ${w}">${WAY[w]}</span>`;
+  const wildText = m => { const best = m.w.reduce((a, b) => score(a) <= score(b) ? a : b); return best; };
+  const score = w => CH.indexOf(w[5]) * 2 + (w[4] === "よく出る" ? 0 : w[4] === "ふつう" ? .5 : 1.5);
+
+  /** それぞれの魔物を、いちばん楽に手に入れる手間の目安を求める（野生は章とまれさ、進化は元＋1、配合は親2体の和＋1） */
+  const cost = new Map(), plan = new Map();
+  const baseCost = m => m.w.length ? 1 + score(wildText(m)) : m.h ? 16 + (m.h[0][0] === "出る" ? 0 : m.h[0][0] === "まれ" ? 3 : 9) : Infinity;
+  const sources = new Map();
+  const isFam = n => F.includes(n);
+  /** 材料の書き方（種族か系統）から、その魔物が本当に生まれる、いちばん楽な2体を選ぶ */
+  const bestPair = (c, a, b) => {
+    const pool = n => isFam(n) ? [...FAMILY_MEMBERS[n]].sort((x, y) => cost.get(x.n) - cost.get(y.n)).slice(0, 14) : [M.get(n)];
+    let best = null;
+    const B2 = pool(b);
+    for (const x of pool(a)) for (const y of B2) { const v = cost.get(x.n) + cost.get(y.n); if (v < (best ? best.v : Infinity) && child(x, y) === c) best = { v, a: x.n, b: y.n }; }
+    return best;
+  };
+  function solve() {
+    G.monsters.forEach(m => { cost.set(m.n, baseCost(m)); sources.set(m.n, [...(namedOf.get(m.n) || []), ...(gridOf.get(m.n) || [])]); });
+    for (let round = 0, moved = true; moved && round < 30; round++) {
+      moved = false;
+      for (const m of G.monsters) {
+        let v = cost.get(m.n);
+        if (m.from) v = Math.min(v, cost.get(m.from) + 1);
+        for (const [a, b] of sources.get(m.n)) { const p = bestPair(m.n, a, b); if (p) v = Math.min(v, p.v + 1); }
+        if (v < cost.get(m.n)) { cost.set(m.n, v); moved = true; }
+      }
+    }
+  }
+  /** チャートで選べる作り方。いちばん楽なものが先頭 */
+  function methods(name) {
+    if (plan.has(name)) return plan.get(name);
+    const m = M.get(name), list = [];
+    if (m.w.length) { const w = wildText(m); list.push({ k: "wild", v: baseCost(m), label: `野生で仲間にする（${w[0]}）` }); }
+    if (m.from) list.push({ k: "evo", v: cost.get(m.from) + 1, label: `${m.from}から進化`, kids: [m.from] });
+    for (const [a, b] of sources.get(name)) { const p = bestPair(name, a, b); if (p) list.push({ k: "breed", v: p.v + 1, label: `${isFam(a) ? a + "の系統" : a} × ${isFam(b) ? b + "の系統" : b}`, kids: [p.a, p.b], any: [isFam(a) && a, isFam(b) && b] }); }
+    if (m.h) list.push({ k: "hana", v: m.w.length ? 99 : baseCost(m), label: "花根の迷宮（クリア後）" });
+    list.sort((x, y) => x.v - y.v);
+    if (m.w.length) list.sort((x, y) => (y.k === "wild") - (x.k === "wild"));
+    plan.set(name, list);
+    return list;
+  }
+
+  /* ---------- ホーム ---------- */
+  const TABS = [["", "ホーム"], ["monsters", "魔物図鑑"], ["breed", "配合チャート"], ["places", "場所と地図"], ["gear", "装備"], ["recipes", "レシピ"], ["items", "素材・アイテム"], ["bosses", "ボス"], ["quests", "縁の頼み"], ["tips", "コツ"]];
+  function home() {
+    const n = owned.size, icon = (x) => `<img src="${x}" alt="" loading="lazy">`, mi = i => `monster-icons/monster_${String(i).padStart(3, "0")}.png`;
+    page("ホーム", `<section class="hero"><h1>攻略データベース</h1><p>調べたい魔物・アイテム・場所の名前を、上の検索欄に入力してください。</p></section>
+<div class="gates">
+<a href="#/monsters">${icon(mi(1))}<span><b>魔物はどこで手に入る？</b><span>300種の入手方法と能力・弱点</span></span></a>
+<a href="#/breed">${icon(mi(291))}<span><b>配合チャートを見る</b><span>作りたい魔物に必要な組み合わせ</span></span></a>
+<a href="#/places">${icon("img/boss/ハナウララ.png")}<span><b>この場所にはどんな魔物が出る？</b><span>場所ごとの魔物・宝箱・地図</span></span></a>
+<a href="#/recipes">${icon(mi(21))}<span><b>レシピはどこで手に入る？</b><span>料理と細工物の入手先と材料</span></span></a>
+<a href="#/gear">${icon("img/boss/ツクモヨロイ.png")}<span><b>いちばん強い装備は？</b><span>武器や服の強さランキングと入手方法</span></span></a>
+<a href="#/items">${icon(mi(120))}<span><b>素材はどこで手に入る？</b><span>素材の入手先と使い道</span></span></a>
+<a href="#/bosses">${icon("img/boss/カカシオー.png")}<span><b>ボスに勝てないときは？</b><span>ボスのLvと弱点・お供の魔物</span></span></a>
+<a href="#/quests">${icon(mi(61))}<span><b>縁の頼みの進め方</b><span>行き先とやること、もらえるお礼</span></span></a>
+</div>
+<h2>図鑑の達成状況</h2><div class="card"><p><b class="num">${n}</b> / 300種を仲間にした</p><div class="progress"><i style="width:${n / 3}%"></i></div>
+<p class="small">魔物図鑑でチェックを付けた数がここに表示されます。</p><p class="more chips"><a href="#/monsters?have=no">まだ仲間にしていない魔物</a><a href="#/tips/dex">図鑑のごほうび</a><a href="#/tips/catch">仲間にするコツ</a></p></div>
+<h2>コツ</h2><div class="gates">${TIPS.map(t => `<a href="#/tips/${t.id}" style="grid-template-columns:1fr"><span><b>${t.t}</b><span>${t.s}</span></span></a>`).join("")}</div>`);
+  }
+
+  /* ---------- 魔物図鑑 ---------- */
+  const writeQuery = (base, q) => { const s = Object.entries(q).filter(([, v]) => v !== "" && v != null).map(([k, v]) => `${k}=${enc(v)}`).join("&"); history.replaceState(history.state, "", `#/${base}${s ? "?" + s : ""}`); };
+  const filterBar = fields => `<div class="filters">${fields.map(([k, l, opts, now]) => `<label>${l}${opts ? `<select data-k="${k}">${options(opts, now)}</select>` : `<input type="search" data-k="${k}" value="${esc(now || "")}" autocomplete="off">`}</label>`).join("")}</div>`;
+  const bindFilters = (base, q, draw) => { $$("[data-k]", main).forEach(el => el.addEventListener("input", () => { q[el.dataset.k] = el.value; writeQuery(base, q); draw(); })); draw(); };
+  const kana = s => String(s).toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96)).replace(/\s/g, "");
+  const allSkills = m => [...m.sk, ...(m.from ? M.get(m.from).sk : []), ...(G.familySkills[m.f[0]] || [])];
+  const mcard = (m, extra) => `<div class="mcard${owned.has(m.i) ? " have" : ""}"><a href="#/m/${m.i}"><span class="no">${m.i}</span>${pic(m)}<b>${m.n}</b><span class="meta">${fams(m.f)}</span><span class="meta">${extra || ways(m).filter(w => w !== "hana" || !m.w.length).map(tag).join(" ")}</span></a><label class="have-box"><input type="checkbox" data-own="${m.i}"${owned.has(m.i) ? " checked" : ""} aria-label="${m.n}を仲間にした"></label></div>`;
+  function monsters(q) {
+    page("魔物図鑑", `<h1>魔物図鑑</h1><p class="lead">魔物を選ぶと、入手方法や進化条件、能力が分かります。仲間にした魔物は右上の四角にチェックを付けて記録できます。</p>${filterBar([
+      ["q", "名前", null, q.q], ["f", "系統", [["", "すべて"], ...F.map(f => [f, f])], q.f], ["way", "入手方法", [["", "すべて"], ["wild", "野生で出現"], ["evo", "進化"], ["breed", "配合"], ["only", "配合のみ"], ["hana", "花根の迷宮（クリア後）"]], q.way],
+      ["ch", "野生で出る章", [["", "すべて"], ...CH.slice(0, 6).map(c => [c, c])], q.ch], ["have", "仲間にしたか", [["", "すべて"], ["no", "まだ"], ["yes", "仲間にした"]], q.have],
+      ["sort", "並べ替え", [["", "図鑑の番号順"], ...G.stats.map((s, i) => [i, s + "が高い順"])], q.sort], ["role", "役割", [["", "すべて"], ["heal", "回復の技を覚える"], ["phys", "物理が得意"], ["magic", "呪文が得意"], ["wall", "守りが高い"]], q.role], ["skill", "覚える技の名前", null, q.skill]])}<p class="count" id="count" aria-live="polite"></p><div class="mgrid" id="list"></div>`);
+    bindFilters("monsters", q, () => {
+      const key = kana(q.q || ""), sk = kana(q.skill || ""), s = m => m.s, rank = i => [...G.monsters].sort((a, b) => b.s[i] - a.s[i]).slice(0, 75);
+      const roleSet = { phys: 2, magic: 4, wall: 3 }[q.role] !== undefined ? new Set(rank({ phys: 2, magic: 4, wall: 3 }[q.role])) : null;
+      let list = G.monsters.filter(m => (!key || kana(m.n).includes(key)) && (!q.f || m.f.includes(q.f)) && (!q.have || (q.have === "yes") === owned.has(m.i)) && (!q.ch || m.w.some(w => w[5] === q.ch))
+        && (!q.way || (q.way === "only" ? !m.w.length && !m.from && !m.h : ways(m).includes(q.way))) && (!roleSet || roleSet.has(m)) && (q.role !== "heal" || allSkills(m).some(x => G.skills[x]?.[1] === "回復")) && (!sk || allSkills(m).some(x => kana(x).includes(sk))));
+      const sort = q.sort === undefined || q.sort === "" ? (q.role ? { heal: 5, phys: 2, magic: 4, wall: 3 }[q.role] : -1) : +q.sort;
+      if (sort >= 0) list = [...list].sort((a, b) => s(b)[sort] - s(a)[sort]);
+      $("#count").textContent = `${list.length}種${sort >= 0 ? `（${G.stats[sort]}はLv 99の値）` : ""}`;
+      $("#list").innerHTML = list.map(m => mcard(m, sort >= 0 ? `${G.stats[sort]} ${fmt(m.s[sort])}` : "")).join("") || "<p>条件に合う魔物が見つかりません。</p>";
+    });
+  }
+  const maxStat = G.stats.map((_, i) => Math.max(...G.monsters.map(m => m.s[i])));
+  const sorted = G.stats.map((_, i) => G.monsters.map(m => m.s[i]).sort((a, b) => b - a));
+  const skillTable = names => table(["技", "系統", "対象", "#威力", "#MP", "効果"], names.filter(n => G.skills[n]).map(n => { const s = G.skills[n]; return [`<b>${n}</b>`, s[0] ? fam(s[0]) : "—", `${s[1]}・${s[2]}`, s[3] || "—", s[4], esc(s[5])]; }));
+  function monster(id) {
+    const m = MI.get(+id); if (!m) return home();
+    const evos = G.monsters.filter(x => x.from === m.n), w = ways(m), used = G.named.filter(r => r[1] === m.n || r[2] === m.n);
+    const where = m.w.length ? `<div class="card way"><h3>${tag("wild")}野生で仲間にする</h3>${table(["場所", "階", "Lv", "出やすさ"], [...m.w].sort((a, b) => score(a) - score(b)).map(x => [link("p", x[0]), x[1] === "野原" ? "—" : x[1], x[2] === x[3] ? x[2] : `${x[2]}〜${x[3]}`, x[4]]))}</div>` : "";
+    const evo = m.from ? `<div class="card way"><h3>${tag("evo")}${ml(m.from)}から進化</h3>${evoHtml(m.ev)}</div>` : "";
+    const famRows = (sources.get(m.n) || []);
+    const breedHtml = famRows.length ? `<div class="card way"><h3>${tag("breed")}配合で生まれる</h3>${ul(famRows.map(([a, b]) => { const p = bestPair(m.n, a, b); return `${mat(a)} × ${mat(b)}${p && (isFam(a) || isFam(b)) ? `<br><span class="small">例: </span>${ml(p.a)} × ${ml(p.b)}` : ""}`; }))}<p class="more"><a class="button-primary" href="#/breed/${m.i}">配合チャートを見る</a></p></div>` : "";
+    const hana = m.h ? `<div class="card way"><h3>${tag("hana")}クリア後</h3>${ul(m.h.map(([g, cs]) => `${link("p", "花根の迷宮")}: ${cs.length > 6 ? "2色が混ざった花" : cs.map(c => `${[...c].map(fam).join(" × ")}の色の花`).join("、")}${g === "出る" ? "" : `（${g}）`}`))}</div>` : "";
+    page(m.n, `${crumb("monsters", "魔物図鑑")}<div class="mhead">${pic(m, 150)}<div><h1>${m.n}</h1><p class="facts"><span>No. ${m.i}</span><span>${fams(m.f)}の系統</span><span>大きさ ${m.sz}</span><span>成長 ${m.gr}</span></p><p class="quote">${esc(m.t)}</p>
+<label class="have-line"><input type="checkbox" data-own="${m.i}"${owned.has(m.i) ? " checked" : ""}>仲間にした</label></div></div>
+<h2>入手方法</h2>${where}${evo}${breedHtml}${hana}
+${evos.length ? `<h2>進化先</h2>${evos.map(e => `<div class="card way"><h3>${ml(e.n)}に進化</h3>${evoHtml(e.ev)}</div>`).join("")}` : ""}
+<div class="cols two"><section><h2>能力（Lv 99）</h2><div class="card">${G.stats.map((s, i) => `<div class="stat"><span>${s}</span><span class="track"><i style="width:${m.s[i] / maxStat[i] * 100}%"></i></span><b>${fmt(m.s[i])}</b><small>${sorted[i].indexOf(m.s[i]) + 1}位</small></div>`).join("")}<p class="small more">棒の長さは300種の中で最も高い魔物と比べた割合です。配合で受け継いだ能力や、料理で上げた能力は含みません。</p></div></section>
+<section><h2>弱点と耐性</h2><div class="card">${resist(m.x)}</div></section></div>
+<h2>好物・落とし物・持ち場</h2><div class="card">${ul([`好物: ${item(m.fav)}（食べさせると疲れも取れる）`, `落とし物: ${item(m.d)}`, `珍しい落とし物: ${item(m.rd)}${G.items[m.rd]?.u ? `<br><span class="small">${rich(G.items[m.rd].u)}</span>` : ""}`, m.jobs.length ? `得意な持ち場: ${[...m.jobs].sort((a, b) => b[1] - a[1]).map(([n, c]) => `${n}<span aria-label="${c}つ星">${"★".repeat(c)}</span>`).join("・")}` : ""].filter(Boolean))}</div>
+<h2>覚える技</h2>${m.sk.length ? skillTable(m.sk) : `<p>この魔物だけが覚える技はありません。</p>`}${m.from && M.get(m.from).sk.length ? `<h3>進化前の${m.from}が覚える技</h3>${skillTable(M.get(m.from).sk)}` : ""}<details class="more"><summary>${m.f[0]}の系統に共通の技（スキルボードの系統のエリアで覚える）</summary>${skillTable(G.familySkills[m.f[0]])}</details>
+<h2>この魔物を使う配合</h2>${used.length ? ul(used.map(([c, a, b]) => `${mat(a)} × ${mat(b)} → ${ml(c)}`)) : ""}<p class="small more">ここにない組み合わせは${m.f[0]}の系統として配合します。生まれる魔物は<a href="#/breed/table">系統の早見表</a>で確認できます。</p>`);
+  }
+  const mat = n => isFam(n) ? `<span class="ml">${fam(n)}の系統ならどれでも</span>` : ml(n);
+  function evoHtml(e) {
+    let out = `<p><b>Lv ${e.lv}以上</b>で、${rich(e.t)}</p>`;
+    const r = e.i && R.get(e.i);
+    if (r) out += `<div class="more">${ul([`${item(e.i)}のレシピ: ${rich(r.h)}`, `材料: ${mats(r.m)}`, ...r.m.map(([n]) => `${item(n)}の入手先: ${shortHow(n)}`)])}</div>`;
+    return out;
+  }
+  const shortHow = n => { const h = G.items[n]?.h; if (!h) return G.groups[n] ? `${G.groups[n].map(x => item(x)).join("・")}のうちどれか` : esc(LOOSE[n] ? "どれでもよい" : "—"); return h.slice(0, 3).map(rich).join(" ／ ") + (h.length > 3 ? ` ほか${h.length - 3}件` : ""); };
+
+  /* ---------- 配合チャート ---------- */
+  let chosen = {}, chartGoal = 0;
+  const breedTabs = now => `<div class="chips" style="margin:10px 0 16px">${[["breed", "作りたい魔物から探す"], ["breed/pair", "2体の組み合わせを試す"], ["breed/table", "系統の早見表"], ["tips/breed", "配合のしくみ"]].map(([h, l]) => `<a href="#/${h}"${now === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</div>`;
+  function breed(q) {
+    page("配合チャート", `<h1>配合チャート</h1><p class="lead">作りたい魔物を選ぶと、必要な組み合わせを、野生で仲間にできる魔物までさかのぼって確認できます。</p>${breedTabs("breed")}${filterBar([["q", "作りたい魔物の名前", null, q.q], ["f", "系統", [["", "すべて"], ...F.map(f => [f, f])], q.f], ["g", "魔物の種類", [["top", "配合限定の魔物とその進化"], ["nowild", "野生では出ない魔物"], ["all", "すべて"]], q.g || "top"]])}<p class="count" id="count" aria-live="polite"></p><div class="mgrid" id="list"></div>`);
+    bindFilters("breed", q, () => {
+      const key = kana(q.q || ""), g = q.g || "top";
+      const list = G.monsters.filter(m => (key || g === "all" || (g === "top" ? isTop(m) : !m.w.length)) && (!q.f || m.f.includes(q.f)) && (!key || kana(m.n).includes(key)));
+      $("#count").textContent = `${list.length}種`;
+      $("#list").innerHTML = list.map(m => mcard(m).replace(`#/m/${m.i}"`, `#/breed/${m.i}"`)).join("") || "<p>条件に合う魔物が見つかりません。</p>";
+    });
+  }
+  function chart(id) {
+    const m = MI.get(+id); if (!m) return breed({});
+    if (chartGoal !== m.i) { chosen = {}; chartGoal = m.i; }
+    const need = new Map(); let breeds = 0, evos = 0;
+    const node = (name, path, anyFam, trail) => {
+      const x = M.get(name), list = methods(name).filter(o => !o.kids || !o.kids.some(k => trail.includes(k))), i = Math.min(chosen[path] || 0, list.length - 1), o = list[i];
+      if (!o) return `<div class="node">${pic(x, 46, "")}<div class="nm">${link("m", name)}</div></div>`;
+      if (o.k === "breed") breeds++; if (o.k === "evo") evos++;
+      if (!o.kids) need.set(name, (need.get(name) || 0) + 1);
+      let how = "";
+      if (o.k === "wild") { const w = wildText(x); how = `${link("p", w[0])}${w[1] === "野原" ? "" : " " + w[1]}・Lv ${w[2] === w[3] ? w[2] : `${w[2]}〜${w[3]}`}・${w[4]}`; }
+      if (o.k === "evo") how = `Lv ${x.ev.lv}以上で、${rich(x.ev.t)}`;
+      if (o.k === "hana") how = `クリア後、${x.h[0][1].slice(0, 2).join("か")}の色の花で${link("p", "花根の迷宮")}へ`;
+      if (o.k === "breed") how = "下の2体を、どちらもLv 20以上に育てて配合";
+      const pick = list.length > 1 ? `<select data-path="${path}" aria-label="${name}の入手方法">${list.map((y, n) => `<option value="${n}"${n === i ? " selected" : ""}>${WAY[y.k]}: ${esc(y.label)}</option>`).join("")}</select>` : "";
+      const kids = o.kids ? `<ul>${o.kids.map((k, n) => `<li>${node(k, path + "." + i + "_" + n, o.any && o.any[n], [...trail, name])}</li>`).join("")}</ul>` : "";
+      return `<div class="node${path === "0" ? " goal" : ""}">${pic(x, 46, "")}<div class="nm">${link("m", name)}${tag(o.k)}${anyFam ? `<span class="any">${anyFam}の系統ならどれでもOK</span>` : ""}</div><div class="how">${how}${pick ? "<br>" + pick : ""}</div></div>${kids}`;
+    };
+    const tree = node(m.n, "0", null, []);
+    page(`${m.n}の配合チャート`, `${crumb("breed", "配合チャート")}<h1>${m.n}の作り方</h1><p class="lead">手間の少ない作り方を表示しています。選択欄がある魔物は、別の入手方法に切り替えられます。</p>
+<div class="card"><p><b>配合 ${breeds}回・進化 ${evos}回</b></p><p>最初に用意する魔物: <span class="mlist">${[...need].map(([n, c]) => ml(n) + (c > 1 ? `×${c}` : "")).join(" ")}</span></p></div><div class="chart more">${tree}</div>
+<p class="small">「どれでもOK」と表示された魔物は、同じ系統の別の魔物でも代わりになります。ただし、特定の組み合わせに当てはまる2体だと、別の魔物が生まれます。手持ちの魔物で確かめたいときは「2体の組み合わせを試す」を使ってください。</p><p class="more chips"><a href="#/breed/pair">2体の組み合わせを試す</a><a href="#/m/${m.i}">${m.n}の詳細</a></p>`);
+    $$("[data-path]", main).forEach(el => el.addEventListener("change", () => { const path = el.dataset.path, x = $(".chart").scrollLeft; chosen[path] = +el.value; chart(id); $(".chart").scrollLeft = x; $(`[data-path="${path}"]`)?.focus({ preventScroll: true }); }));
+  }
+  function pair(q) {
+    const list = [["", "選んでください"], ...[...G.monsters].sort((a, b) => a.n.localeCompare(b.n, "ja")).map(m => [m.i, `${m.n}（${m.f.join("・")}）`])];
+    page("2体の組み合わせを試す", `<h1>配合チャート</h1>${breedTabs("breed/pair")}<p class="lead">2体を選ぶと、配合で生まれる魔物の候補が表示されます。</p><div class="pair"><label>1体目<select data-k="a">${options(list, q.a)}</select></label><label>2体目<select data-k="b">${options(list, q.b)}</select></label></div><div id="out" class="more" aria-live="polite"></div>`);
+    bindFilters("breed/pair", q, () => { const a = MI.get(+q.a), b = MI.get(+q.b); $("#out").innerHTML = a && b ? `<h2>生まれる魔物</h2><div class="mgrid">${candidates(a, b).map(([n, why]) => mcard(M.get(n), why)).join("")}</div>` : ""; });
+  }
+  function grid() {
+    page("系統の早見表", `<h1>配合チャート</h1>${breedTabs("breed/table")}<p class="lead">特定の組み合わせに当てはまらない2体からは、系統の組み合わせに応じてこの魔物が生まれます。縦が1体目、横が2体目です。</p><div class="scroll"><table class="grid10"><thead><tr><th>1＼2</th>${F.map(f => `<th>${fam(f)}</th>`).join("")}</tr></thead><tbody>${G.table.map((r, i) => `<tr><th>${fam(F[i])}</th>${r.map(n => `<td><a href="#/m/${M.get(n).i}">${pic(M.get(n), 38, "")}${n}</a></td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+  }
+
+  /* ---------- 場所 ---------- */
+  const REGIONS = [...new Set(G.places.map(p => p.r))];
+  function places() {
+    page("場所と地図", `<h1>場所と地図</h1><p class="lead">地図か一覧から場所を選ぶと、出る魔物や宝箱の中身、取れる素材、階ごとの地図が分かります。</p>
+<div class="scroll"><div class="world"><img src="img/world.webp" width="1600" height="893" alt="四季の地方に囲まれた、こもれび村のまわりの世界地図">${G.places.filter(p => p.x !== null).map(p => `<a href="#/p/${enc(p.n)}" style="left:${p.x / 28}%;top:${p.y / 16}%">${p.n}</a>`).join("")}</div></div>
+${REGIONS.map(r => `<h2>${r}</h2>${table(["場所", "種類", "行ける時期", "出る魔物のLv"], G.places.filter(p => p.r === r).map(p => [link("p", p.n), p.k, rich(p.o), p.w.length ? `${Math.min(...p.w.map(w => w[1]))}〜${Math.max(...p.w.map(w => w[2]))}` : p.n === "花根の迷宮" ? "59〜99" : "出ない"]))}`).join("")}`);
+  }
+  function place(n) {
+    const p = P.get(n); if (!p) return places();
+    const quests = G.quests.filter(q => q.st.some(s => s.includes(`[[p:${n}]]`)) || q.p === n);
+    const chestRows = {};
+    p.c.forEach(([at, it, c, e]) => { (chestRows[at] = chestRows[at] || []).push(item(it, c) + (e ? `（「${e}」付き）` : "")); });
+    page(n, `${crumb("places", "場所と地図")}<h1>${n}</h1><p class="facts"><span>${p.r}</span><span>${p.k}</span>${p.farm ? `<span>${p.farm}がある</span>` : ""}</p>
+<div class="card">${ul([`行ける時期: ${rich(p.o)}`, p.to.length ? `つながる場所: ${p.to.map(x => link("p", x)).join("・")}` : "", p.b.length ? `ボス: ${p.b.map(x => link("b", x)).join("・")}` : "", p.rnd ? "入るたびに、形と宝箱の中身が変わる。道しるべはない" : ""].filter(Boolean))}</div>
+${p.w.length ? `<h2>出る魔物</h2>${p.w.map(([f, a, b, ms]) => `<div class="card way"><h3>${f === "野原" ? "野原" : f}<span class="small">Lv ${a === b ? a : `${a}〜${b}`}</span></h3>${["よく出る", "ふつう", "まれ"].map(r => { const l = ms.filter(x => x[1] === r); return l.length ? `<p class="small">${r}</p><div class="mlist">${l.map(x => ml(x[0]) + (owned.has(M.get(x[0]).i) ? '<span class="small" title="仲間にした">✓</span>' : "")).join("")}</div>` : ""; }).join("")}</div>`).join("")}` : ""}
+${n === "花根の迷宮" ? `<h2>出る魔物</h2><p>選んだ花の色によって、出る魔物の系統が変わります。</p><div class="chips more">${hanaChips()}</div><p class="more">${link("t", "hanane", "花の育て方と選び方")}</p>` : ""}
+<div id="maps"></div>
+${Object.keys(chestRows).length ? `<h2>宝箱</h2>${table(["場所", "中身"], Object.entries(chestRows).map(([a, l]) => [esc(a), l.join("・")]))}` : ""}
+${p.g.length ? `<h2>光る所で取れる素材</h2><div class="card">${ul(p.g.map(([i, f]) => item(i) + (f ? `（${f}）` : "")))}</div>` : ""}
+${quests.length ? `<h2>この場所に関係する縁の頼み</h2>${ul(quests.map(q => link("q", q.id)))}` : ""}`);
+    loadMaps(() => location.hash === `#/p/${enc(n)}` && drawMaps(n));
+  }
+  let mapState = 0;
+  function loadMaps(done) {
+    if (window.GUIDE_MAPS) return done();
+    const s = document.createElement("script"); s.src = "maps.js?v=20270102"; s.onload = done; document.head.append(s);
+  }
+  const GROUND = { "#": "#4b4037", "T": "#4f6b3c", ".": "#d8c49a", ",": "#a9bd78", "~": "#7fb0c4", "=": "#a9783f", "B": "#8c5f42", "F": "#b58e54", "h": "#dda93c", "i": "#cfe6ee", "s": "#d3a35c", "w": "#bcd6b4" };
+  const MARK = { C: "宝", P: "敵", E: "出", D: "段", G: "光", L: "灯", S: "仕", B: "家", "!": "奥" };
+  function drawMaps(n) {
+    const floors = window.GUIDE_MAPS[n], box = $("#maps"); if (!floors || !box) return;
+    box.innerHTML = `<h2>地図</h2>${floors.length > 1 ? `<div class="chips" role="group" aria-label="階">${floors.map((f, i) => `<button type="button" data-floor="${i}">${f.n || "全体"}</button>`).join("")}</div>` : ""}<div class="mapbox" tabindex="0" aria-label="地図"><div class="mapin"></div></div><ul class="legend"></ul>`;
+    const show = i => {
+      const f = floors[i], cell = 10, width = Math.max(300, Math.min(1100, f.w * 16)), inner = $(".mapin", box);
+      $$("[data-floor]", box).forEach(b => b.setAttribute("aria-pressed", +b.dataset.floor === i));
+      const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = f.w * cell; c.height = f.h * cell;
+      f.r.forEach((row, y) => { let x = 0; for (const [, ch, k] of row.matchAll(/(\D)(\d*)/g)) { const len = +k || 1; g.fillStyle = GROUND[ch] || GROUND["."]; g.fillRect(x * cell, y * cell, len * cell, cell); x += len; } });
+      inner.style.width = width + "px"; inner.replaceChildren(c);
+      const numbered = {}, legend = [];
+      f.m.forEach(([t, x, y, name]) => {
+        if (t === "!") return;
+        const key = t + name; let label = MARK[t];
+        if (!(key in numbered) || t === "C") { if ("CESB".includes(t)) { numbered[t] = (numbered[t] || 0) + 1; label += numbered[t]; } numbered[key] = label; legend.push([t, label, name]); } else label = numbered[key];
+        const s = document.createElement("span"); s.className = "mk " + t; s.textContent = label; s.title = name; s.style.left = (x + .5) / f.w * 100 + "%"; s.style.top = (y + .5) / f.h * 100 + "%"; inner.append(s);
+      });
+      const itemOf = s => { const m = s.match(/^(.+?)(?:×(\d+))?$/); return G.items[m[1]] ? item(m[1], +m[2] || 1) : esc(s); };
+      $(".legend", box).innerHTML = legend.map(([t, l, name]) => `<li><span class="mk ${t}">${l}</span><span>${t === "P" && B.has(name) ? "ボス " + link("b", name) : t === "C" ? itemOf(name) : esc(name)}</span></li>`).join("");
+    };
+    $$("[data-floor]", box).forEach(b => b.addEventListener("click", () => show(+b.dataset.floor)));
+    show(0);
+  }
+
+  /* ---------- 装備 ---------- */
+  const MAIN = { "剣": 2, "弓": 2, "むち": 2, "鎌": 2, "つえ": 4, "よろい": 3, "衣": 3 };
+  const KINDS = [...WEAPONS, "よろい", "衣", "お守り", "お礼の武器と服"];
+  const kindOf = g => g.k === "武器" || g.k === "服" ? "お礼の武器と服" : g.k;
+  const story = g => g.r <= 5;
+  const power = g => MAIN[g.k] !== undefined ? g.s[MAIN[g.k]] : 0;
+  const statText = g => g.s.map((v, i) => v ? `${G.stats[i]} ＋${fmt(v)}` : "").filter(Boolean).join("・");
+  const howGear = g => [...g.h.map(rich), ...(g.m.length ? [`鍛冶屋: ${mats(g.m)}`] : []), ...(!g.h.length && !g.m.length ? (G.items[g.n]?.h || []).map(rich) : [])].join("<br>");
+  function gear(q) {
+    const k = q.k || "剣", now = q.t || "";
+    const best = WEAPONS.concat("よろい", "衣").map(kd => { const l = G.gear.filter(g => g.k === kd).sort((a, b) => power(b) - power(a)); return [kd, l[0], l.find(story)]; });
+    page("装備", `<h1>装備</h1><p class="lead">主人公が装備する武器・服・お守りです。使える種類は${link("t", "jobs", "職業")}によって違います。強さは鍛える前の値で比べています。</p>
+<h2>種類別の最強装備</h2><div class="best">${best.map(([kd, a, b]) => `<div class="card"><p class="k">${kd}</p><p><b>${link("i", a.n)}</b><br><span class="small">${statText(a)}</span></p><p class="small more">クリア前の最強: ${link("i", b.n)}（${G.stats[MAIN[kd]]} ＋${fmt(power(b))}）</p></div>`).join("")}</div>
+<h2>装備の一覧（強い順）</h2><div class="chips">${KINDS.map(x => `<button type="button" data-kind="${x}" aria-pressed="${x === k}">${x}</button>`).join("")}</div>${filterBar([["t", "手に入る時期", [["", "すべて"], ["story", "クリア前"], ["after", "クリア後"]], now]])}<div id="list"></div>`);
+    $$("[data-kind]", main).forEach(b => b.addEventListener("click", () => { q.k = b.dataset.kind; writeQuery("gear", q); $$("[data-kind]", main).forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); }));
+    const draw = () => {
+      const kd = q.k || "剣", stat = MAIN[kd], list = G.gear.filter(g => kindOf(g) === kd && (!q.t || (q.t === "story") === story(g)));
+      if (stat !== undefined) { list.sort((a, b) => power(b) - power(a)); const top = Math.max(...G.gear.filter(g => g.k === kd).map(power)); $("#list").innerHTML = table(["名前", `#${G.stats[stat]}`, "能力", "入手方法", "特徴"], list.map(g => [link("i", g.n), `${fmt(power(g))}<br><span class="bar"><i style="width:${power(g) / top * 100}%"></i></span>`, statText(g), howGear(g), (g.by ? `${ml(g.by)}の珍しい落とし物から作る専用装備。` : "") + esc([g.note, g.d].filter(Boolean).join("。"))])); return; }
+      list.sort((a, b) => b.r - a.r || Math.max(...b.s) - Math.max(...a.s));
+      $("#list").innerHTML = table(["名前", "能力", "特徴", "入手方法"], list.map(g => [link("i", g.n), statText(g), (g.by ? `${ml(g.by)}の珍しい落とし物から作る専用装備。` : "") + esc([g.note, g.d].filter(Boolean).join("。")), howGear(g)]));
+    };
+    bindFilters("gear", q, draw);
+  }
+
+  /* ---------- レシピ ---------- */
+  const isEvo = r => /に進化する$/.test(r.e);
+  function recipes(q) {
+    const kinds = [["", "すべて"], ["stat", "能力が上がる料理"], ["battle", "戦闘で使う料理"], ["evo", "進化に使う細工物"], ["craft", "そのほかの細工物"], ["dry", "干物・ゆで物・おやつ"]];
+    page("レシピ", `<h1>レシピ</h1><p class="lead">料理と細工物のレシピの入手先・材料・効果をまとめました。材料を選ぶと、その入手方法が分かります。</p>${filterBar([["q", "名前・材料・魔物の名前", null, q.q], ["k", "種類", kinds, q.k], ["h", "レシピの入手先", [["", "すべて"], ["レシピ屋", "レシピ屋"], ["農場便り", "農場便り"], ["仲間にすると", "魔物を仲間にして覚える"], ["頼みごと", "頼みごとのお礼"], ["花根", "花根の迷宮"]], q.h], ["s", "上がる能力", [["", "すべて"], ...G.stats.map((s) => [s, s])], q.s]])}<p class="count" id="count" aria-live="polite"></p><div id="list"></div>`);
+    bindFilters("recipes", q, () => {
+      const key = kana(q.q || "");
+      let list = G.recipes.filter(r => (!key || kana(r.n + r.m.map(x => x[0]).join() + r.e + r.h).includes(key)) && (!q.h || r.h.includes(q.h)) && (!q.s || r.st[q.s])
+        && (!q.k || { stat: r.k === "料理", battle: r.k === "戦闘の料理", evo: isEvo(r), craft: r.k === "細工物" && !isEvo(r), dry: ["干物", "ゆで物", "おやつ"].includes(r.k) }[q.k]));
+      if (q.s) list = [...list].sort((a, b) => b.st[q.s] - a.st[q.s]);
+      $("#count").textContent = `${list.length}件`;
+      $("#list").innerHTML = table(["名前", "レシピの入手先", "材料", "効果", "#売り値"], list.map(r => [`<b>${link("i", r.n)}</b><br><span class="small">${r.w}</span>`, rich(r.h), mats(r.m), effect(r), G.items[r.n].v ? fmt(G.items[r.n].v) + " G" : "—"]));
+    });
+  }
+  const effect = r => r.e ? rich(r.e.replace(/^—$/, "")) || "売るか、素材として使う" : "売るか、素材として使う";
+
+  /* ---------- 素材・品 ---------- */
+  const ITEM_KINDS = ["落とし物", "珍しい落とし物", "食材", "作物", "種", "調味料・店の商品", "迷宮の素材", "鉱石・木材", "系統のかけら", "ボスの素材", "クリア後の素材", "道具・鈴"];
+  function items(q) {
+    page("素材・アイテム", `<h1>素材・アイテム</h1><p class="lead">素材や道具の入手方法と使い道をまとめました。料理と細工物は${'<a href="#/recipes">レシピ</a>'}、武器と服は${'<a href="#/gear">装備</a>'}のページに載せています。</p>${filterBar([["q", "名前・落とす魔物", null, q.q], ["k", "種類", [["", "すべて"], ...ITEM_KINDS.map(k => [k, k])], q.k]])}<p class="count" id="count" aria-live="polite"></p><div id="list"></div>`);
+    bindFilters("items", q, () => {
+      const key = kana(q.q || ""), list = Object.values(G.items).filter(i => ITEM_KINDS.includes(i.k) && (!q.k || i.k === q.k) && (!key || kana(i.n + (i.h || []).join()).includes(key))), cut = !key && !q.k ? list.slice(0, 80) : list;
+      $("#count").textContent = `${list.length}件${cut.length < list.length ? `（最初の${cut.length}件を表示しています。種類か名前で絞り込めます）` : ""}`;
+      $("#list").innerHTML = table(["名前", "入手方法", "使い道", "#売り値"], cut.map(i => [`<b>${link("i", i.n)}</b><br><span class="small">${i.k}</span>`, shortHow(i.n), i.u ? rich(i.u) : useText(i.n), i.v ? fmt(i.v) + " G" : "—"]));
+    });
+  }
+  const uses = n => {
+    const names = [n, ...groupsOf(n), ...(/のかけら$/.test(n) && n !== "四季のかけら" ? ["系統のかけら"] : [])], has = l => l.some(([x]) => names.includes(x)), count = l => l.find(([x]) => names.includes(x))[1];
+    return { r: G.recipes.filter(r => has(r.m)).map(r => [r.n, count(r.m)]), g: G.gear.filter(g => has(g.m)).map(g => [g.n, count(g.m)]), f: G.forge.filter(f => has(f[2])), b: G.builds.filter(b => has(b[4])), e: G.monsters.filter(m => m.ev?.i === n), fav: G.monsters.filter(m => m.fav === n) };
+  };
+  const useText = n => { const u = uses(n), out = []; if (u.r.length) out.push("料理・細工: " + u.r.slice(0, 4).map(x => link("i", x[0])).join("・") + (u.r.length > 4 ? ` ほか${u.r.length - 4}件` : "")); if (u.g.length) out.push("装備: " + u.g.slice(0, 2).map(x => link("i", x[0])).join("・") + (u.g.length > 2 ? ` ほか${u.g.length - 2}件` : "")); if (u.f.length) out.push("鍛冶屋の効果: " + u.f.map(f => f[0]).slice(0, 3).join("・")); if (u.b.length) out.push("大工に頼む仕事"); return out.join("<br>") || "—"; };
+  function itemPage(n) {
+    if (G.groups[n] || n === "系統のかけら") { const l = G.groups[n] || F.map(f => f + "のかけら"); page(n, `${crumb("items", "素材・アイテム")}<h1>${n}</h1><p class="lead">次のうち、どれか1種類を使います。</p>${table(["名前", "入手方法"], l.map(x => [item(x), (G.items[x]?.h || []).map(rich).join("<br>")]))}`); return; }
+    const i = G.items[n]; if (!i) return items({});
+    const r = R.get(n), g = GEAR.get(n), u = uses(n), back = g ? ["gear", "装備"] : r ? ["recipes", "レシピ"] : ["items", "素材・アイテム"];
+    page(n, `${crumb(...back)}<h1>${n}</h1><p class="facts"><span>${g ? g.k : i.k}</span>${i.v ? `<span>売り値 ${fmt(i.v)} G</span>` : ""}</p>${i.d ? `<p class="quote">${esc(i.d)}</p>` : ""}
+${g ? `<h2>能力</h2><div class="card">${statText(g) ? `<p><b>${statText(g)}</b></p>` : ""}${g.note ? `<p>${esc(g.note)}</p>` : ""}${g.by ? `<p>${ml(g.by)}の珍しい落とし物から作る専用装備</p>` : ""}</div>` : ""}
+${r ? `<h2>レシピ</h2><div class="card">${ul([`入手先: ${rich(r.h)}`, `作る場所: ${r.w}`, `効果: ${effect(r)}`])}</div><h3>材料と入手先</h3>${table(["材料", "#数", "入手先"], r.m.map(([m, c]) => [item(m), c, shortHow(m)]))}` : g && g.m.length ? `<h2>鍛冶屋に渡す素材</h2>${table(["素材", "#数", "入手先"], g.m.map(([m, c]) => [item(m), c, shortHow(m)]))}` : ""}
+${i.h && !(r && i.h.length === 1) ? `<h2>入手方法</h2><div class="card">${ul(i.h.map(rich))}</div>` : ""}
+${i.u || u.r.length || u.g.length || u.f.length || u.b.length || u.e.length || u.fav.length ? `<h2>使い道</h2><div class="card">${i.u ? `<p>${rich(i.u)}</p>` : ""}${u.e.length ? `<h3>進化に使う魔物</h3><div class="mlist">${u.e.map(m => `${ml(m.from)}→${ml(m.n)}`).join("　")}</div>` : ""}${u.r.length ? `<h3>料理・細工物</h3>${ul(u.r.map(([x, c]) => `${link("i", x)}（${c}つ使う）`))}` : ""}${u.g.length ? `<h3>装備</h3>${ul(u.g.map(([x, c]) => `${link("i", x)}（${c}つ使う）`))}` : ""}${u.f.length ? `<h3>鍛冶屋の効果</h3>${ul(u.f.map(f => `${f[0]}（${f[1]}）: ${esc(f[3])}`))}` : ""}${u.b.length ? `<h3>大工に頼む仕事</h3>${ul(u.b.map(b => `${b[1]}${b[2] ? " Lv " + b[2] : ""}`))}` : ""}${u.fav.length ? `<h3>好物にしている魔物</h3><div class="mlist">${u.fav.map(m => ml(m.n)).join("")}</div>` : ""}</div>` : ""}`);
+  }
+
+  /* ---------- ボス・縁の頼み ---------- */
+  const weak = x => [...F, ...G.ailments].map((n, i) => [n, +x[i]]);
+  const weakText = b => { const l = weak(b.x).slice(0, 10).filter(w => w[1] < 2).sort((a, c) => a[1] - c[1]); return l.length ? l.map(w => fam(w[0]) + (w[1] === 0 ? "（大弱点）" : "")).join(" ") : "なし"; };
+  function bosses() {
+    page("ボス", `<h1>ボス</h1><p class="lead">物語で戦うボスのLvと弱点をまとめました。ボスを選ぶと、耐性やもらえる素材も分かります。</p>${CH.filter(c => G.bosses.some(b => b.c === c)).map(c => `<h2>${c}</h2><div class="boss">${G.bosses.filter(b => b.c === c).map(b => `<a href="#/b/${enc(b.n)}"><img src="img/boss/${enc(b.n)}.png" alt="" loading="lazy"><b>${b.n}</b><span class="small">Lv ${b.lv}・${b.p}</span><span class="small">弱点: ${weakText(b)}</span></a>`).join("")}</div>`).join("")}`);
+  }
+  function boss(n) {
+    const b = B.get(n); if (!b) return bosses();
+    const ws = F.filter((f, i) => b.x[i] < 2), rec = ws.length ? G.monsters.filter(m => m.w.some(w => CH.indexOf(w[5]) <= CH.indexOf(b.c)) && m.sk.some(s => ws.includes(G.skills[s]?.[0]) && G.skills[s][3] > 0)).sort((a, c) => (c.x[F.indexOf(b.f[0])] - a.x[F.indexOf(b.f[0])]) || Math.max(c.s[2], c.s[4]) - Math.max(a.s[2], a.s[4])).slice(0, 8) : [];
+    page(n, `${crumb("bosses", "ボス")}<div class="mhead"><img class="pic" src="img/boss/${enc(n)}.png" alt=""><div><h1>${n}</h1><p class="facts"><span>${b.c}</span><span>Lv ${b.lv}</span><span>${fams(b.f)}の系統</span><span>${link("p", b.p)}</span></p>${b.w ? `<p>お供: ${M.has(b.w[0]) ? ml(b.w[0]) : esc(b.w[0])}が${b.w[1]}体</p>` : ""}</div></div>
+<h2>弱点と耐性</h2><div class="card">${resist(b.x)}</div>
+<h2>勝つためのヒント</h2><div class="card">${ul([ws.length ? `${ws.map(fam).join("・")}の系統の技に弱い。` : "弱点の系統はない。下げられる能力や効く状態異常を確認して戦おう。", weak(b.x).slice(10).some(w => w[1] < 3 && w[0] !== "デバフ") ? `状態異常は${weak(b.x).slice(10, 15).filter(w => w[1] < 3).map(w => w[0]).join("・")}が効くことがある。` : "状態異常は効きにくい。", `Lv ${b.lv}くらいまで育ててから挑もう。`])}${rec.length ? `<h3>弱点を突ける魔物（この章までに野生で出るもの）</h3><div class="mlist">${rec.map(m => ml(m.n)).join("")}</div>` : ""}</div>
+<h2>勝つと手に入る素材</h2><div class="card"><p>${item(b.d)}</p>${uses(b.d).g.length ? `<p class="small">作れる装備: ${uses(b.d).g.map(x => link("i", x[0])).join("・")}</p>` : uses(b.d).r.length ? `<p class="small">作れる料理: ${uses(b.d).r.map(x => link("i", x[0])).join("・")}</p>` : ""}</div>
+${b.re.length ? `<h2>クリア後の再戦</h2>${table(["戦い", "Lv", "手に入る素材"], b.re.map(([v, l, d]) => [{ "ペア": "四季の座・神2柱", "連戦": "四季の座・神4柱の連戦", "神の試練": "ほこらの神の試練" }[v] || v, l, item(d)]))}` : ""}`);
+  }
+  function quests(open) {
+    const series = [...new Set(G.quests.map(q => q.s))];
+    page("縁の頼み", `<h1>縁の頼み</h1><p class="lead">こもれび村の掲示板で受けられる、村の人たちの連続した頼みごとです。1話を終えると、次の話を受けられるようになります。</p>${series.map(s => { const l = G.quests.filter(q => q.s === s); return `<h2>${s}<span class="small">　${l[0].w}</span></h2><div class="quests">${l.map(q => `<details id="q-${esc(q.id)}"${q.id === open ? " open" : ""}><summary>第${q.no}話 ${esc(q.t)}</summary><p class="small">受けられる時期: ${rich(q.o)}</p><ol class="steps">${q.st.map(x => `<li>${rich(x)}</li>`).join("")}</ol><p><b>お礼:</b> ${q.r.map(r => `${item(r)}${GEAR.get(r)?.note ? `<span class="small">（${esc(GEAR.get(r).note)}）</span>` : GEAR.get(r) && statText(GEAR.get(r)) ? `<span class="small">（${statText(GEAR.get(r))}）</span>` : ""}`).join("・")}</p></details>`).join("")}</div>`; }).join("")}`);
+    if (open) requestAnimationFrame(() => document.getElementById("q-" + open)?.scrollIntoView());
+  }
+
+  /* ---------- コツ ---------- */
+  const hanaChips = () => F.map(f => `<a href="#/monsters?f=${enc(f)}&way=hana">${fam(f)}の色</a>`).join("");
+  const POSTS = [["畑", "4つの農場", "作物"], ["小屋", "こもれび村", "ミルク・ふわ毛・置いた魔物の落とし物"], ["台所", "こもれび村の家", "料理"], ["工房", "こもれび村", "細工物・鈴"], ["鉱山", "こもれび村", "石材・鉱石"], ["木こり場", "こもれび村", "木材・木の実・古木のこぶ"], ["水場", "4つの農場", "魚"], ["巣箱", "春の農場", "蜜・花の蜜・蜜ろう"], ["干し場", "夏の農場", "干物"], ["田んぼ", "秋の農場", "米・わら・もち米"], ["湯の釜", "冬の農場", "ゆで物・湯の花"]];
+  const BUILD = { "かかし": "作物がよく育ち、巣箱で取れる量が増える", "井戸": "畑と田んぼで取れる量が増える", "水車": "水場・小屋・工房・鉱山・木こり場で取れる量が増える", "かまど": "台所・干し場・湯の釜でできる量が増える", "わら床": "牧場の魔物の疲れが取れやすくなる", "訓練場": "牧場に残した魔物にも経験値が入る", "太鼓やぐら": "戦闘の経験値が増える", "星見台": "魔物が仲間になりやすくなる", "市場の看板": "出荷箱で売れる値段が上がる", "台所の棚": "料理を300個まで持てる", "台所の棚 2段": "料理を600個まで持てる", "台所の棚 3段": "料理を999個まで持てる", "作業台を広げる": "家で銅の鈴と魔物餌を作れる", "書斎": "自分で作るとき、おまけが付くことがある", "二階の寝室": "冒険中の最大HPと最大MPが10%増える", "大きな作業台": "家で銀の鈴を作れる", "物見の塔": "遠くからでも光る所が見えるようになる", "牧場の水路": "牧場の魔物の疲れがさらに取れやすくなる", "牧場の水飲み場": "牧場の魔物の疲れがさらに取れやすくなる", "村の橋": "掲示板の頼みごとが1日4枚に増える", "広場の石畳": "行事の景品がよくなる", "鍛冶屋の大きな炉": "お守りの打ち直しが半額になる" };
+  const BLOCKS = {
+    chapters: () => table(["章", "ボス（Lv）", "野生の魔物のLv", "魔物が出る場所"], CH.slice(0, 6).map(c => { const ws = G.monsters.flatMap(m => m.w.filter(w => w[5] === c)); return [`<b>${c}</b>`, G.bosses.filter(b => b.c === c).map(b => `${link("b", b.n)}（${b.lv}）`).join("・"), `${Math.min(...ws.map(w => w[2]))}〜${Math.max(...ws.map(w => w[3]))}`, [...new Set(ws.map(w => w[0]))].map(x => link("p", x)).join("・")]; })),
+    evolutions: () => table(["進化", "Lv", "条件", "レシピの入手先"], G.monsters.filter(m => m.ev).map(m => [`${ml(m.from)} → ${ml(m.n)}`, m.ev.lv, rich(m.ev.t), m.ev.i && R.get(m.ev.i) ? rich(R.get(m.ev.i).h) : "—"])),
+    profit: () => { const val = n => G.items[n]?.v || 0, l = G.recipes.map(r => ({ r, p: val(r.n) - r.m.reduce((s, [n, c]) => s + val(n) * c, 0) })).filter(x => x.p > 0 && !x.r.m.some(([n]) => LOOSE[n] || G.groups[n] || ["珍しい落とし物", "ボスの素材"].includes(G.items[n]?.k))).sort((a, b) => b.p - a.p).slice(0, 20); return table(["名前", "#利益", "材料", "レシピの入手先"], l.map(x => [link("i", x.r.n), `${fmt(x.p)} G<br><span class="bar"><i style="width:${x.p / l[0].p * 100}%"></i></span>`, mats(x.r.m), rich(x.r.h)])); },
+    posts: () => table(["持ち場", "場所", "手に入る物", "得意な魔物"], POSTS.map(([p, at, out]) => { const l = G.monsters.filter(m => m.jobs.some(j => j[0] === p)).map(m => [m, m.jobs.find(j => j[0] === p)[1]]), top = Math.max(...l.map(x => x[1])); return [`<b>${p}</b>`, at, out, `<span class="mlist">${l.filter(x => x[1] === top).sort((a, b) => cost.get(a[0].n) - cost.get(b[0].n)).slice(0, 5).map(x => ml(x[0].n)).join("")}</span><span class="small">${"★".repeat(top)}（入手しやすい順）</span>`]; })),
+    crops: () => table(["作物", "育て方", "#売り値", "種"], Object.values(G.items).filter(i => i.k === "作物").map(i => { const seed = Object.values(G.items).find(x => x.k === "種" && (x.n === i.n + "の種" || (i.h || []).some(h => h.includes(`[[i:${x.n}]]`)) || x.d?.includes(`、${i.n}が育つ`))); return [item(i.n), (i.h || []).filter(h => h.includes("畑")).map(rich).join("<br>"), fmt(i.v || 0) + " G", seed ? item(seed.n) + "<br>" + (seed.h || []).map(rich).join("<br>") : "—"]; })),
+    builds: () => ["改良", "増築", "村の立て直し"].map(k => `<h3>${{ "改良": "牧場の改良", "増築": "家の増築", "村の立て直し": "村の立て直し" }[k]}</h3>${table(["名前", "#費用", "材料", "効果"], G.builds.filter(b => b[0] === k).map(b => [`${b[1]}${b[2] ? ` Lv ${b[2]}` : ""}${b[5] ? `<br><span class="small">${b[5] === "クリア後" ? b[5] : b[5] + (b[5] === "終章" ? "から" : "の章から")}</span>` : ""}`, `${fmt(b[3])} G`, mats(b[4]), BUILD[b[1]] || "村の見た目がきれいになる"]))}`).join(""),
+    forge: () => table(["効果", "付けられる装備", "必要な素材", "説明"], G.forge.map(f => [`<b>${f[0]}</b>`, f[1], mats(f[2]), esc(f[3])])),
+    rewards: () => ["仲間", "見た"].map(k => `<h2>${k === "仲間" ? "仲間にした種族の数" : "見つけた種族の数"}</h2>${table(["#種族の数", "もらえる物"], [...new Set(G.rewards.filter(r => r[0] === k).map(r => r[1]))].map(n => [`${n}種`, G.rewards.filter(r => r[0] === k && r[1] === n).map(r => rich(r[2])).join("・")]), "")}`).join(""),
+    requestRecipes: () => table(["レシピ", "効果", "材料"], G.recipes.filter(r => r.h.includes("頼みごと")).map(r => [link("i", r.n), effect(r), mats(r.m)])),
+    hana: hanaChips,
+    jobs: () => G.jobs.map(j => `<h2>${j.n}<span class="small">　${j.k}</span></h2><div class="card">${ul([`就く条件: ${esc(j.o)}`, `特徴: ${esc(j.e)}`, `使える装備: ${[...j.w, ...j.a].join("・")}`])}</div>${j.sk.length ? `<details class="more"><summary>覚える技（${j.sk.length}）</summary>${table(["技", "#Lv", "系統", "対象", "#威力", "#MP", "効果"], j.sk.map(s => [`<b>${s[1]}</b>`, s[0], s[3] ? fam(s[3]) : "—", `${s[2]}・${s[4]}`, s[5] || "—", s[6], esc(s[7])]))}</details>` : ""}`).join(""),
+  };
+  function tips() { page("コツ", `<h1>コツ</h1><p class="lead">育成や配合のしくみと、効率のよい進め方をまとめました。</p><div class="gates">${TIPS.map(t => `<a href="#/tips/${t.id}" style="grid-template-columns:1fr"><span><b>${t.t}</b><span>${t.s}</span></span></a>`).join("")}</div>`); }
+  function tip(id) { const t = T.get(id); if (!t) return tips(); page(t.t, `${crumb("tips", "コツ")}<h1>${t.t}</h1>${richHtml(t.b.replace(/\{\{(\w+)\}\}/g, (_, k) => BLOCKS[k]()))}`); }
+
+  /* ---------- 検索 ---------- */
+  const INDEX = [...G.monsters.map(m => [m.n, "魔物", href("m", m.n), m]), ...G.places.map(p => [p.n, "場所", href("p", p.n)]), ...G.bosses.map(b => [b.n, "ボス", href("b", b.n)]), ...Object.values(G.items).map(i => [i.n, i.k, href("i", i.n)]), ...G.quests.map(q => [q.t, "縁の頼み", href("q", q.id)]), ...TIPS.map(t => [t.t, "コツ", `#/tips/${t.id}`])].map(x => [kana(x[0]), ...x]);
+  const input = $("#search"), box = $("#suggest"); let pickAt = -1;
+  const suggest = () => {
+    const key = kana(input.value); pickAt = -1; if (!key) { box.hidden = true; return; }
+    const hits = INDEX.filter(x => x[0].includes(key)).sort((a, b) => (b[0] === key) - (a[0] === key) || b[0].startsWith(key) - a[0].startsWith(key) || a[0].length - b[0].length).slice(0, 24);
+    box.innerHTML = hits.map(x => `<a href="${x[3]}">${x[4] ? pic(x[4], 28, "") : ""}<span>${esc(x[1])}</span><small>${x[2]}</small></a>`).join("") || "<p>見つかりませんでした。別の言葉で検索してください。</p>"; box.hidden = false;
+  };
+  input.addEventListener("input", suggest); input.addEventListener("focus", suggest);
+  input.addEventListener("keydown", e => { const l = $$("a", box); if (e.key === "Escape") { box.hidden = true; } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && l.length) { e.preventDefault(); pickAt = (pickAt + (e.key === "ArrowDown" ? 1 : -1) + l.length) % l.length; l.forEach((a, i) => a.classList.toggle("on", i === pickAt)); l[pickAt].scrollIntoView({ block: "nearest" }); } });
+  $("#search-form").addEventListener("submit", e => { e.preventDefault(); const l = $$("a", box); if (!l.length) return; location.hash = (l[pickAt] || l[0]).getAttribute("href"); closeSearch(); });
+  const closeSearch = () => { box.hidden = true; input.value = ""; input.blur(); };
+  document.addEventListener("click", e => { if (e.target.closest("#suggest a")) closeSearch(); else if (!e.target.closest("#search-form")) box.hidden = true; });
+  document.addEventListener("change", e => { const id = e.target.dataset?.own; if (!id) return; setOwned(+id, e.target.checked); e.target.closest(".mcard")?.classList.toggle("have", e.target.checked); });
+
+  /* ---------- 行き先 ---------- */
+  const scrolls = new Map(); let now = "", back = false;
+  addEventListener("popstate", () => { back = true; });
+  addEventListener("scroll", () => scrolls.set(now, scrollY), { passive: true });
+  function route() {
+    const raw = location.hash.replace(/^#\/?/, ""), [path, query = ""] = raw.split("?"), q = Object.fromEntries(new URLSearchParams(query));
+    let parts; try { parts = path.split("/").map(decodeURIComponent); } catch { parts = [""]; }
+    const [a, b] = parts;
+    const view = { "": home, monsters: () => monsters(q), m: () => monster(b), breed: () => b === "pair" ? pair(q) : b === "table" ? grid() : b ? chart(b) : breed(q), places, p: () => place(b), gear: () => gear(q), recipes: () => recipes(q), items: () => items(q), i: () => itemPage(b), bosses, b: () => boss(b), quests: () => quests(b), tips: () => b ? tip(b) : tips() }[a] || home;
+    now = raw; view();
+    const tab = { m: "monsters", p: "places", b: "bosses", i: GEAR.has(b) ? "gear" : R.has(b) ? "recipes" : "items" }[a] || a || "";
+    $("#tabs").innerHTML = TABS.map(([h, l]) => `<a href="#/${h}"${h === tab ? ' aria-current="page"' : ""}>${l}</a>`).join("");
+    const cur = $("#tabs [aria-current]"); if (cur) $("#tabs").scrollLeft = cur.offsetLeft - $("#tabs").clientWidth / 2 + cur.clientWidth / 2;
+    if (!(a === "quests" && b)) scrollTo(0, back ? scrolls.get(raw) || 0 : 0);
+    back = false;
+  }
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  addEventListener("hashchange", () => { route(); if (document.documentElement.classList.contains("agreed") && document.activeElement === document.body) main.focus({ preventScroll: true }); });
+  solve();
+  route();
+  window.GUIDE_CHECK = { candidates, child, methods, cost };
+})();
