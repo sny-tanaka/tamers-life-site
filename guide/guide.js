@@ -37,8 +37,8 @@
   const link = (k, n, label) => `<a href="${href(k, n)}">${esc(label || (k === "q" ? `${Q.get(n).s}「${Q.get(n).t}」` : n))}</a>`;
   const rich = text => esc(text).replace(/\[\[(\w):([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, k, n, l) => link(k, n, l)).replace(/「(<a [^>]*>[^<]*「[^<]*」<\/a>)」/g, "$1");
   const richHtml = text => text.replace(/\[\[(\w):([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, k, n, l) => link(k, n, l));
-  const pic = (m, size = 84, cls = "pic") => `<img class="${cls}" src="monster-icons/monster_${String(m.i).padStart(3, "0")}.png" width="${size}" height="${size}" alt="" loading="lazy">`;
-  const fam = f => `<img class="fam" src="img/fam${F.indexOf(f) + 1}.png" alt="" width="20" height="20">${f}`;
+  const pic = (m, size = 84, cls = "pic") => `<img class="${cls}" src="monster-icons/monster_${String(m.i).padStart(3, "0")}.webp" width="${size}" height="${size}" alt="" loading="lazy">`;
+  const fam = f => `<img class="fam" src="img/fam${F.indexOf(f) + 1}.webp" alt="" width="20" height="20">${f}`;
   const fams = list => list.map(fam).join(" ");
   const ml = (n, label) => { const m = M.get(n); return `<a class="ml" href="#/m/${m.i}">${pic(m, 28, "")}${esc(label || n)}</a>`; };
   const item = (n, c) => (G.items[n] || G.groups[n] || n === "系統のかけら" ? link("i", n) : esc(LOOSE[n] || n)) + (c > 1 ? `×${c}` : "");
@@ -122,13 +122,13 @@
   }
   const TABS = [["", "ホーム"], ["monsters", "魔物"], ["skills", "技"], ["breed", "配合"], ["places", "マップ"], ["tips/jobs", "主人公"], ["items", "アイテム"], ["recipes", "レシピ"], ["bosses", "ボス"], ["quests", "縁の頼み"], ["tips", "TIPS"]];
   function home() {
-    const n = owned.size, icon = (x) => `<img src="${x}" alt="" loading="lazy">`, mi = i => `monster-icons/monster_${String(i).padStart(3, "0")}.png`;
-    const tile = ([h, t, x]) => `<a href="#/${h}">${icon(x)}<b>${t}</b></a>`, boss = n => `img/boss/${n}.png`;
+    const n = owned.size, icon = (x) => `<img src="${x}" alt="" loading="lazy">`, mi = i => `monster-icons/monster_${String(i).padStart(3, "0")}.webp`;
+    const tile = ([h, t, x]) => `<a href="#/${h}">${icon(x)}<b>${t}</b></a>`, boss = n => `img/boss/${n}.webp`;
     const tip = (id, x) => [`tips/${id}`, T.get(id).t, x];
     const MENU = [
       ["魔物", [["monsters", "魔物一覧", mi(1)], ["skills", "技一覧", mi(97)], ["breed", "配合チャート", mi(291)], ["breed/table", "系統配合表", mi(61)]]],
       ["マップ・ボス", [["places", "マップ一覧", boss("ハナウララ")], ["bosses", "ボス一覧", boss("カカシオー")]]],
-      ["主人公", [tip("jobs", "img/job/流れ者.png"), ["gear", "最強装備", boss("ツクモヨロイ")], tip("forge", mi(200))]],
+      ["主人公", [tip("jobs", "img/job/流れ者.webp"), ["gear", "最強装備", boss("ツクモヨロイ")], tip("forge", mi(200))]],
       ["アイテム・レシピ", [["items", "アイテム一覧", mi(150)], ["recipes", "レシピ一覧", mi(120)]]],
       ["TIPS", [["start", boss("ライウンガ")], ["catch", mi(5)], ["breed", mi(21)], ["level", mi(30)], ["money", mi(110)], ["farm", mi(45)], ["build", mi(75)]].map(x => tip(...x))],
       ["頼みごと・行事", [["quests", "縁の頼み一覧", mi(90)], tip("events", mi(135)), tip("dex", mi(210))]],
@@ -342,7 +342,7 @@ ${quests.length ? `<h2>関連する縁の頼み</h2>${ul(quests.map(q => link("q
   function job(n) {
     const j = J.get(n); if (!j) return tip("jobs");
     const top = jobTop(), next = G.jobs.filter(x => x.k === "上級の職業" && x.o.includes(n));
-    page(n, `${crumb("tips/jobs", "職業一覧")}<div class="mhead"><img class="pic" src="img/job/${enc(n)}.png" alt=""><div><h1>${n}</h1><p class="facts"><span>${j.k}</span></p></div></div>
+    page(n, `${crumb("tips/jobs", "職業一覧")}<div class="mhead"><img class="pic" src="img/job/${enc(n)}.webp" alt=""><div><h1>${n}</h1><p class="facts"><span>${j.k}</span></p></div></div>
 <div class="card" style="margin-top:14px">${ul([`就く条件: ${esc(j.o)}`, `特徴: ${esc(j.e)}`, `使える装備: ${[...j.w, ...j.a].map(k => `<a href="#/gear?k=${enc(k)}">${k}</a>`).join("・")}`, next.length ? `この職業から目指せる上級の職業: ${next.map(x => link("j", x.n)).join("・")}` : ""].filter(Boolean))}</div>
 <h2>能力（Lv 99）</h2><div class="card">${j.s.map((v, i) => `<div class="stat"><span>${G.stats[i]}</span><span class="track"><i style="width:${v / top[i] * 100}%"></i></span><b>${fmt(v)}</b><small>${G.jobs.filter(x => x.s[i] > v).length + 1}位</small></div>`).join("")}<p class="small more">棒の長さは最も高い職業と比べた割合です。装備、スキルボード、料理で上がる分は含みません。</p></div>
 <h2>覚える技</h2>${table(["技", "#Lv", "系統", "対象", "#威力", "#MP", "効果"], j.sk.map(s => [`<b>${link("s", s[1])}</b>`, s[0], s[3] ? fam(s[3]) : "—", `${s[2]}・${s[4]}`, s[5] || "—", s[6], esc(s[7])]))}`);
@@ -413,12 +413,12 @@ ${i.u || u.r.length || u.g.length || u.f.length || u.b.length || u.e.length || u
   const weak = x => [...F, ...G.ailments].map((n, i) => [n, +x[i]]);
   const weakText = b => { const l = weak(b.x).slice(0, 10).filter(w => w[1] < 2).sort((a, c) => a[1] - c[1]); return l.length ? l.map(w => fam(w[0]) + (w[1] === 0 ? "（大弱点）" : "")).join(" ") : "なし"; };
   function bosses() {
-    page("ボス一覧", `<h1>ボス一覧</h1><p class="lead">物語で戦うボスのLvと弱点をまとめました。ボスを選ぶと、耐性やもらえる素材も分かります。</p>${CH.filter(c => G.bosses.some(b => b.c === c)).map(c => `<h2>${c}</h2><div class="boss">${G.bosses.filter(b => b.c === c).map(b => `<a href="#/b/${enc(b.n)}"><img src="img/boss/${enc(b.n)}.png" alt="" loading="lazy"><b>${b.n}</b><span class="small">Lv ${b.lv}・${b.p}</span><span class="small">弱点: ${weakText(b)}</span></a>`).join("")}</div>`).join("")}`);
+    page("ボス一覧", `<h1>ボス一覧</h1><p class="lead">物語で戦うボスのLvと弱点をまとめました。ボスを選ぶと、耐性やもらえる素材も分かります。</p>${CH.filter(c => G.bosses.some(b => b.c === c)).map(c => `<h2>${c}</h2><div class="boss">${G.bosses.filter(b => b.c === c).map(b => `<a href="#/b/${enc(b.n)}"><img src="img/boss/${enc(b.n)}.webp" alt="" loading="lazy"><b>${b.n}</b><span class="small">Lv ${b.lv}・${b.p}</span><span class="small">弱点: ${weakText(b)}</span></a>`).join("")}</div>`).join("")}`);
   }
   function boss(n) {
     const b = B.get(n); if (!b) return bosses();
     const ws = F.filter((f, i) => b.x[i] < 2), rec = ws.length ? G.monsters.filter(m => m.w.some(w => CH.indexOf(w[5]) <= CH.indexOf(b.c)) && allSkills(m).some(s => ws.includes(G.skills[s]?.[0]) && G.skills[s][3] > 0)).sort((a, c) => (c.x[F.indexOf(b.f[0])] - a.x[F.indexOf(b.f[0])]) || Math.max(c.s[2], c.s[4]) - Math.max(a.s[2], a.s[4])).slice(0, 8) : [];
-    page(n, `${crumb("bosses", "ボス")}<div class="mhead"><img class="pic" src="img/boss/${enc(n)}.png" alt=""><div><h1>${n}</h1><p class="facts"><span>${b.c}</span><span>Lv ${b.lv}</span><span>${fams(b.f)}の系統</span><span>${link("p", b.p)}</span></p>${b.w ? `<p>お供: ${M.has(b.w[0]) ? ml(b.w[0]) : esc(b.w[0])}が${b.w[1]}体</p>` : ""}</div></div>
+    page(n, `${crumb("bosses", "ボス")}<div class="mhead"><img class="pic" src="img/boss/${enc(n)}.webp" alt=""><div><h1>${n}</h1><p class="facts"><span>${b.c}</span><span>Lv ${b.lv}</span><span>${fams(b.f)}の系統</span><span>${link("p", b.p)}</span></p>${b.w ? `<p>お供: ${M.has(b.w[0]) ? ml(b.w[0]) : esc(b.w[0])}が${b.w[1]}体</p>` : ""}</div></div>
 <h2>弱点と耐性</h2><div class="card">${resist(b.x)}</div>
 <h2>弱点を突ける魔物</h2><div class="card">${rec.length ? `<p class="small">この章までに野生で出る魔物</p><div class="mlist">${rec.map(m => ml(m.n)).join("")}</div>` : ws.length ? "<p>この章までに野生で出る魔物には、弱点を突ける攻撃の技を覚えるものがいません。</p>" : "<p>弱点の系統がありません。効きやすい状態異常や、下げられる能力を確認しましょう。</p>"}</div>
 <h2>入手できる素材</h2><div class="card"><p>${item(b.d)}</p>${uses(b.d).g.length ? `<p class="small">作れる装備: ${uses(b.d).g.map(x => link("i", x[0])).join("・")}</p>` : uses(b.d).r.length ? `<p class="small">作れる料理: ${uses(b.d).r.map(x => link("i", x[0])).join("・")}</p>` : ""}</div>
@@ -444,7 +444,7 @@ ${b.re.length ? `<h2>クリア後の再戦</h2>${table(["戦い", "Lv", "手に�
     rewards: () => ["仲間", "見た"].map(k => `<h2>${k === "仲間" ? "仲間にした種族の数" : "見つけた種族の数"}</h2>${table(["#種族の数", "もらえる物"], [...new Set(G.rewards.filter(r => r[0] === k).map(r => r[1]))].map(n => [`${n}種`, G.rewards.filter(r => r[0] === k && r[1] === n).map(r => rich(r[2])).join("・")]), "")}`).join(""),
     hana: hanaChips,
     jobs: () => { const top = jobTop();
-      return `${["最初の職業", "基本の職業", "上級の職業"].map(k => `<h2>${k}</h2><nav class="menu" aria-label="${k}">${G.jobs.filter(j => j.k === k).map(j => `<a href="${href("j", j.n)}"><img src="img/job/${enc(j.n)}.png" alt="" loading="lazy"><b>${j.n}</b></a>`).join("")}</nav>`).join("")}
+      return `${["最初の職業", "基本の職業", "上級の職業"].map(k => `<h2>${k}</h2><nav class="menu" aria-label="${k}">${G.jobs.filter(j => j.k === k).map(j => `<a href="${href("j", j.n)}"><img src="img/job/${enc(j.n)}.webp" alt="" loading="lazy"><b>${j.n}</b></a>`).join("")}</nav>`).join("")}
 <h2>能力の比較（Lv 99）</h2><div class="scroll"><table class="jobstat"><thead><tr><th>職業</th>${G.stats.map(s => `<th class="num">${s.replace("魔力", "<wbr>魔力")}</th>`).join("")}</tr></thead><tbody>${G.jobs.map(j => `<tr><th>${link("j", j.n)}</th>${j.s.map((v, i) => `<td class="num${v === top[i] ? " most" : ""}">${fmt(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="small more">色の付いた数字は、その能力が最も高い職業です。装備、スキルボード、料理で上がる分は含みません。</p>`; },
   };
   function tips() { page("TIPS", `<h1>TIPS</h1><p class="lead">育成や配合のしくみと、効率のよい進め方をまとめました。</p><div class="gates">${TIPS.filter(t => !t.hero).map(t => `<a href="#/tips/${t.id}" style="grid-template-columns:1fr"><span><b>${t.t}</b><span>${t.s}</span></span></a>`).join("")}</div>`); }
