@@ -5,6 +5,7 @@ Official site for Tamer's Life.
 
 - https://sny-tanaka.github.io/tamers-life-site/
 - プライバシーポリシー: /privacy/ （英語 /privacy/en.html）
+- 攻略データベース: /guide/（日本語だけ）
 - サポート: /support/ （英語 /support/en.html）
 
 ## ローカルで確認する
@@ -45,6 +46,10 @@ bash tools/build-fonts.sh
 
 サブセットフォント（サイトで使う文字だけのフォント）を作り直します。忘れても文字は欠けません。サブセットに無い文字は `assets/fonts/files/` の分割フォントから読み込まれます。
 
+## 攻略データベースを更新するとき
+
+`guide/` はここで直しません。ゲーム本体の `../tamers-life/comprehensive-guide/` を直して写します（手順はそのフォルダの README.md）。
+
 ## ゲームの素材を更新するとき
 
 ```sh
@@ -53,4 +58,4 @@ python3 tools/build-assets.py
 
 ゲーム本体（`../tamers-life`）から空・遠景・歩行スプライト・アイコン・BGM と効果音を作り直します。ffmpeg と cwebp が必要です。
 
-サイトに出す魔物は `tools/build-assets.py` の `MONSTERS` の 24 種だけです（体験版で野生で出会える 12 種と配合で作れる 12 種）。300 種すべては公開しません。一覧に無い魔物の画像は出力されません。
+サイトに出す魔物は `tools/build-assets.py` の `MONSTERS` の 24 種だけです（体験版で野生で出会える 12 種と配合で作れる 12 種）。トップページでは 300 種すべては見せません。一覧に無い魔物の画像は出力されません。300 種を載せるのは、ネタバレの確認を出す攻略データベース（`guide/`）だけです。

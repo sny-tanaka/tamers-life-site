@@ -72,10 +72,24 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 /* ヘッダー */
 .site-header { position: absolute; z-index: 5; inset: 0 0 auto; min-height: 64px; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--paper-bright); background: linear-gradient(180deg, #17221cc7, #17221c00); }
 .header-name { font: 400 15px var(--display); letter-spacing: .12em; text-decoration: none; text-shadow: 0 1px 8px #17221c; }
-.header-nav { display: none; }
+/* スマホのヘッダーには攻略へのリンクだけを出す（ほかはページ内の移動なので隠す） */
+.header-nav { margin-left: auto; margin-right: 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
+.header-nav a { display: none; }
+.header-nav .nav-guide { display: inline-block; padding: 11px 6px; text-decoration: none; text-shadow: 0 1px 8px #17221c; }
 .language-switch { display: flex; gap: 4px; padding: 4px; border: 1px solid #f3ecdd7a; border-radius: 999px; background: #17221c73; font-size: 12px; font-weight: 700; }
 .language-switch a, .language-switch span { min-width: 44px; padding: 6px 11px; border-radius: 999px; text-align: center; text-decoration: none; }
 .language-switch [aria-current="page"] { background: var(--paper); color: var(--ink); }
+.header-name, .header-nav, .language-switch { white-space: nowrap; }
+@media (max-width: 389px) {
+  .site-header { gap: 6px; }
+  .header-nav { margin-right: 0; }
+  .header-name { letter-spacing: .06em; }
+  .language-switch a, .language-switch span { min-width: 0; padding-inline: 9px; }
+}
+@media (max-width: 339px) {
+  .site-header { padding-inline: 14px; }
+  .header-name { font-size: 14px; letter-spacing: 0; }
+}
 
 /* ヒーロー（スマホ: キービジュアルを上に全部見せてテキストを下に重ねる。最初の画面に大樹の四季とボタンが入る） */
 .hero { --art-h: min(138.4vw, 64vh); position: relative; isolation: isolate; overflow: hidden; color: var(--paper-bright); background: var(--forest); clip-path: var(--torn-bottom); }
@@ -521,7 +535,7 @@ html:not(.journey) .party { display: none; }
   .site-header { min-height: 78px; padding-inline: max(32px, calc((100vw - 1240px) / 2)); }
   .header-name { font-size: 17px; }
   .header-nav { display: flex; gap: 30px; margin-left: auto; margin-right: 12px; font-size: 14px; font-weight: 700; letter-spacing: .06em; }
-  .header-nav a { text-decoration: none; text-shadow: 0 1px 8px #17221c; }
+  .header-nav a, .header-nav .nav-guide { display: inline; padding: 0; text-decoration: none; text-shadow: 0 1px 8px #17221c; }
   .header-nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
   .hero { min-height: 760px; display: grid; align-items: center; }
   .hero-stage { position: absolute; z-index: -1; inset: 0; height: auto; }
