@@ -134,7 +134,7 @@
       ["頼みごと・行事", [["quests", "縁の頼み一覧", mi(90)], tip("events", mi(135)), tip("dex", mi(210))]],
       ["クリア後", [[`p/${enc("花根の迷宮")}`, "花根の迷宮", mi(250)], tip("trial", boss("ハクロウガ"))]],
     ];
-    page("ホーム", `<section class="hero"><h1>攻略データベース</h1><p>上の検索欄に言葉を入れると、すべてのページから探せます。</p></section>
+    page("ホーム", `<section class="hero"><h1>攻略データベース</h1><p>検索欄に言葉を入れると、その言葉を含むページを探せます。</p></section>
 <h2>アップデート情報</h2><div class="card updates">${window.GUIDE_UPDATES.map(update).join("")}</div>
 ${MENU.map(([h, l]) => `<h2>${h}</h2><nav class="menu" aria-label="${h}">${l.map(tile).join("")}</nav>`).join("")}
 <h2>図鑑の達成状況</h2><div class="card"><p><b class="num">${n}</b> / 300種</p><div class="progress"><i style="width:${n / 3}%"></i></div>
@@ -208,7 +208,7 @@ ${evos.length ? `<h2>進化先</h2>${evos.map(e => `<div class="card way"><h3>${
   const getText = m => { const o = [...methods(m.n)].sort((a, b) => a.v - b.v)[0]; if (!o) return ""; if (o.k === "wild") { const w = wildText(m); return `${tag("wild")} ${link("p", w[0])}（${w[5]}）`; } if (o.k === "evo") return `${tag("evo")} ${ml(m.from)}から`; if (o.k === "hana") return `${tag("hana")} クリア後`; return `${tag("breed")} ${o.kids.map((k, i) => o.any[i] ? `${fam(o.any[i])}の系統` : ml(k)).join(" × ")}`; };
   const learner = s => s.own.length ? s.own.map(m => `${ml(m.n)}<br><span class="small">${getText(m)}</span>`).join("<br>") : s.fam ? `${fam(s.fam)}の系統の魔物すべて` : s.all && !s.jobs.length ? "すべての魔物" : s.jobs.map(([j, lv]) => `${link("j", j)}（Lv ${lv}）`).join("・");
   function skills(q) {
-    page("技一覧", `<h1>技一覧</h1><p class="lead">技の効果と、覚える魔物・職業をまとめました。技を選ぶと、覚える魔物の入手方法や、ほかの魔物に引き継ぐ方法が分かります。</p>
+    page("技一覧", `<h1>技一覧</h1><p class="lead">技の効果と、その技を覚える魔物・職業をまとめました。技を選ぶと、覚える魔物の入手方法やほかの魔物に引き継ぐ方法が分かります。</p>
 <div class="chips" role="group" aria-label="技の種類">${USE.map(([v, l]) => `<button type="button" data-use="${v}" aria-pressed="${v === (q.u || "")}">${l}</button>`).join("")}</div>${filterBar([
       ["q", "技の名前・効果・魔物", null, q.q], ["f", "技の系統", [["", "すべて"], ...F.map(f => [f, f]), ["none", "系統なし"]], q.f], ["t", "対象", [["", "すべて"], ["全体", "全体"], ["1", "1体"], ["自分", "自分"], ["ランダム", "ランダム"]], q.t],
       ["who", "覚えるのは", [["", "魔物"], ["hero", "主人公"], ["all", "すべて"]], q.who], ["sort", "並べ替え", [["", "魔物が手に入りやすい順"], ["p", "威力・回復量が高い順"], ["mp", "消費MPが少ない順"]], q.sort]])}<p class="count" id="count" aria-live="polite"></p><div id="list"></div>`);
@@ -229,8 +229,8 @@ ${evos.length ? `<h2>進化先</h2>${evos.map(e => `<div class="card way"><h3>${
     const kids = s.own.map(m => { const l = G.named.filter(r => r[1] === m.n || r[2] === m.n), a = F.indexOf(m.f[0]);
       return `<h3>${m.n}を材料にする配合</h3>${l.length ? ul(l.map(([c, x, y]) => `${mat(x)} × ${mat(y)} → ${ml(c)}`)) : ""}<details class="more"><summary>そのほかの相手と配合したとき</summary>${table(["もう1体の系統", "1体目が" + m.n, "2体目が" + m.n], F.map((f, i) => [fam(f), ml(G.table[a][i]), ml(G.table[i][a])]))}</details>`; }).join("");
     page(n, `${crumb("skills", "技一覧")}<h1>${n}</h1><p class="facts"><span>${s.k}</span><span>${s.f ? fam(s.f) + "の系統" : "系統なし"}</span><span>対象 ${s.t}</span>${s.p ? `<span>${s.k === "回復" ? "回復の強さ" : "威力"} ${fmt(s.p)}</span>` : ""}<span>MP ${s.mp}</span></p><div class="card" style="margin-top:14px"><p>${esc(s.d)}</p></div>
-${s.jobs.length ? `<h2>覚える職業</h2><div class="card">${ul(s.jobs.map(([j, lv]) => `${link("j", j)}: Lv ${lv}`))}<p class="small">一度覚えた技は、ほかの職業に変えても使えます。</p></div>` : `<h2>覚える魔物</h2>${s.own.length ? s.own.map(way).join("") + (evos.length ? `<p>進化した${evos.map(e => ml(e.n)).join("・")}も覚えられます。</p>` : "") : `<div class="card"><p>${s.fam ? `${fam(s.fam)}の系統の魔物は、どれも覚えられます。系統を2つ持つ魔物は、先に書かれているほうの系統で決まります。` : "どの魔物も覚えられます。"}スキルボードの${s.fam ? "系統のエリア" : "中央のエリア"}にあります。</p>${s.fam ? `<p class="more chips"><a href="#/monsters?f=${enc(s.fam)}">${s.fam}の系統の魔物</a></p>` : ""}</div>`}`}
-${s.own.length ? `<h2>ほかの魔物に引き継ぐ方法</h2><div class="card"><ol class="steps"><li>${s.own.map(m => ml(m.n)).join("か")}を仲間にします。</li><li>覚えさせたい魔物と配合します。夏の章をクリアすると配合できます。</li><li>候補から「親と同じ種族」を選ぶと、覚えさせたい魔物の種族のまま、この技も覚えられるようになります。進化した魔物は進化前の種族に戻ります。配合でしか生まれない特別な魔物は選べません。</li><li>生まれた魔物を育て、スキルボードで「${n}」のパネルを開けます。</li></ol><p class="small">技はその子や孫にも引き継げます。詳しくは${link("t", "breed", "配合・進化の仕様")}をご覧ください。</p></div>${kids}` : ""}
+${s.jobs.length ? `<h2>覚える職業</h2><div class="card">${ul(s.jobs.map(([j, lv]) => `${link("j", j)}: Lv ${lv}`))}<p class="small">一度覚えた技はほかの職業に変えても使えます。</p></div>` : `<h2>覚える魔物</h2>${s.own.length ? s.own.map(way).join("") + (evos.length ? `<p>進化した${evos.map(e => ml(e.n)).join("・")}も覚えられます。</p>` : "") : `<div class="card"><p>${s.fam ? `${fam(s.fam)}の系統の魔物なら、どれでも覚えられます。系統を2つ持つ魔物は先に書かれているほうの系統として扱います。` : "どの魔物も覚えられます。"}技のパネルはスキルボードの${s.fam ? "系統のエリア" : "中央のエリア"}にあります。</p>${s.fam ? `<p class="more chips"><a href="#/monsters?f=${enc(s.fam)}">${s.fam}の系統の魔物</a></p>` : ""}</div>`}`}
+${s.own.length ? `<h2>ほかの魔物に引き継ぐ方法</h2><div class="card"><ol class="steps"><li>${s.own.map(m => ml(m.n)).join("か")}を仲間にします。</li><li>この技を覚えさせたい魔物と配合します。配合は夏の章をクリアするとできるようになります。</li><li>生まれる魔物の候補から、覚えさせたい魔物と同じ種族を選びます。種族はそのままで、この技も覚えられるようになります。親が進化した魔物なら、候補には進化前の種族が出ます。配合でしか生まれない特別な魔物は、親と同じ種族としては選べません。</li><li>生まれた魔物を育て、スキルボードで「${n}」のパネルを開けます。</li></ol><p class="small">この技は生まれた魔物の子や孫にも引き継げます。詳しくは${link("t", "breed", "配合・進化の仕様")}をご覧ください。</p></div>${kids}` : ""}
 ${same.length ? `<h2>似た技</h2>${table(["技", s.jobs.length ? "覚える職業" : "覚える魔物", "効果", "#威力", "#MP"], same.slice(0, 12).map(x => [`<b>${link("s", x.n)}</b>`, learner(x), esc(x.d), x.p || "—", x.mp]))}` : ""}`);
   }
 
@@ -248,7 +248,7 @@ ${same.length ? `<h2>似た技</h2>${table(["技", s.jobs.length ? "覚える職
   }
   /** チャートに出てくる魔物の技。親の技は、子もスキルボードで覚えられる */
   const heir = kin => { const l = [...kin].flatMap(n => M.get(n).sk.map(s => [s, n])).sort((a, b) => (SK.get(b[0]).k === "回復") - (SK.get(a[0]).k === "回復"));
-    return l.length ? `<details class="more"><summary>この作り方で覚えられる技（${l.length}）</summary><p class="small">材料にした魔物の技も、生まれた魔物のスキルボードで覚えられます。別の魔物で代用すると、その魔物の技に変わります。</p>${table(["技", "もとの魔物", "種類", "効果"], l.map(([s, n]) => [`<b>${link("s", s)}</b>`, ml(n), SK.get(s).k, esc(SK.get(s).d)]))}</details>` : ""; };
+    return l.length ? `<details class="more"><summary>この作り方で覚えられる技（${l.length}）</summary><p class="small">材料にした魔物の技も生まれた魔物のスキルボードで覚えられます。材料を別の魔物に替えると、覚えられる技も変わります。</p>${table(["技", "もとの魔物", "種類", "効果"], l.map(([s, n]) => [`<b>${link("s", s)}</b>`, ml(n), SK.get(s).k, esc(SK.get(s).d)]))}</details>` : ""; };
   function chart(id) {
     const m = MI.get(+id); if (!m) return breed({});
     if (chartGoal !== m.i) { chosen = {}; chartGoal = m.i; }
@@ -344,7 +344,7 @@ ${quests.length ? `<h2>関連する縁の頼み</h2>${ul(quests.map(q => link("q
     const top = jobTop(), next = G.jobs.filter(x => x.k === "上級の職業" && x.o.includes(n));
     page(n, `${crumb("tips/jobs", "職業一覧")}<div class="mhead"><img class="pic" src="img/job/${enc(n)}.webp" alt=""><div><h1>${n}</h1><p class="facts"><span>${j.k}</span></p></div></div>
 <div class="card" style="margin-top:14px">${ul([`就く条件: ${esc(j.o)}`, `特徴: ${esc(j.e)}`, `使える装備: ${[...j.w, ...j.a].map(k => `<a href="#/gear?k=${enc(k)}">${k}</a>`).join("・")}`, next.length ? `この職業から目指せる上級の職業: ${next.map(x => link("j", x.n)).join("・")}` : ""].filter(Boolean))}</div>
-<h2>能力（Lv 99）</h2><div class="card">${j.s.map((v, i) => `<div class="stat"><span>${G.stats[i]}</span><span class="track"><i style="width:${v / top[i] * 100}%"></i></span><b>${fmt(v)}</b><small>${G.jobs.filter(x => x.s[i] > v).length + 1}位</small></div>`).join("")}<p class="small more">棒の長さは最も高い職業と比べた割合です。装備、スキルボード、料理で上がる分は含みません。</p></div>
+<h2>能力（Lv 99）</h2><div class="card">${j.s.map((v, i) => `<div class="stat"><span>${G.stats[i]}</span><span class="track"><i style="width:${v / top[i] * 100}%"></i></span><b>${fmt(v)}</b><small>${G.jobs.filter(x => x.s[i] > v).length + 1}位</small></div>`).join("")}<p class="small more">棒の長さはその能力が最も高い職業と比べた割合です。装備、スキルボード、料理で上がる分は含みません。</p></div>
 <h2>覚える技</h2>${table(["技", "#Lv", "系統", "対象", "#威力", "#MP", "効果"], j.sk.map(s => [`<b>${link("s", s[1])}</b>`, s[0], s[3] ? fam(s[3]) : "—", `${s[2]}・${s[4]}`, s[5] || "—", s[6], esc(s[7])]))}`);
   }
   function gear(q) {
@@ -420,7 +420,7 @@ ${i.u || u.r.length || u.g.length || u.f.length || u.b.length || u.e.length || u
     const ws = F.filter((f, i) => b.x[i] < 2), rec = ws.length ? G.monsters.filter(m => m.w.some(w => CH.indexOf(w[5]) <= CH.indexOf(b.c)) && allSkills(m).some(s => ws.includes(G.skills[s]?.[0]) && G.skills[s][3] > 0)).sort((a, c) => (c.x[F.indexOf(b.f[0])] - a.x[F.indexOf(b.f[0])]) || Math.max(c.s[2], c.s[4]) - Math.max(a.s[2], a.s[4])).slice(0, 8) : [];
     page(n, `${crumb("bosses", "ボス")}<div class="mhead"><img class="pic" src="img/boss/${enc(n)}.webp" alt=""><div><h1>${n}</h1><p class="facts"><span>${b.c}</span><span>Lv ${b.lv}</span><span>${fams(b.f)}の系統</span><span>${link("p", b.p)}</span></p>${b.w ? `<p>お供: ${M.has(b.w[0]) ? ml(b.w[0]) : esc(b.w[0])}が${b.w[1]}体</p>` : ""}</div></div>
 <h2>弱点と耐性</h2><div class="card">${resist(b.x)}</div>
-<h2>弱点を突ける魔物</h2><div class="card">${rec.length ? `<p class="small">この章までに野生で出る魔物</p><div class="mlist">${rec.map(m => ml(m.n)).join("")}</div>` : ws.length ? "<p>この章までに野生で出る魔物には、弱点を突ける攻撃の技を覚えるものがいません。</p>" : "<p>弱点の系統がありません。効きやすい状態異常や、下げられる能力を確認しましょう。</p>"}</div>
+<h2>弱点を突ける魔物</h2><div class="card">${rec.length ? `<p class="small">この章までに野生で出る魔物</p><div class="mlist">${rec.map(m => ml(m.n)).join("")}</div>` : ws.length ? "<p>この章までに野生で出る魔物の中に、弱点を突ける攻撃の技を覚えるものはいません。</p>" : "<p>弱点の系統がありません。効きやすい状態異常や下げられる能力を確認しましょう。</p>"}</div>
 <h2>入手できる素材</h2><div class="card"><p>${item(b.d)}</p>${uses(b.d).g.length ? `<p class="small">作れる装備: ${uses(b.d).g.map(x => link("i", x[0])).join("・")}</p>` : uses(b.d).r.length ? `<p class="small">作れる料理: ${uses(b.d).r.map(x => link("i", x[0])).join("・")}</p>` : ""}</div>
 ${b.re.length ? `<h2>クリア後の再戦</h2>${table(["戦い", "Lv", "手に入る素材"], b.re.map(([v, l, d]) => [{ "ペア": "四季の座・神2柱", "連戦": "四季の座・神4柱の連戦", "神の試練": "ほこらの神の試練" }[v] || v, l, item(d)]))}` : ""}`);
   }
@@ -487,11 +487,11 @@ ${b.re.length ? `<h2>クリア後の再戦</h2>${table(["戦い", "Lv", "手に�
   const marked = (s, ws) => { const f = fold(s); let out = "", i = 0; while (i < s.length) { const w = ws.find(w => f.startsWith(w, i)); if (w) { out += `<mark>${esc(s.slice(i, i + w.length))}</mark>`; i += w.length; } else out += esc(s[i++]); } return out; };
   const snippet = (d, ws) => { const at = Math.min(...ws.map(w => d.fx.indexOf(w)).filter(i => i >= 0)), from = at === Infinity ? 0 : Math.max(0, at - 24); return (from ? "…" : "") + marked(d.x.slice(from, from + 90), ws) + (from + 90 < d.x.length ? "…" : ""); };
   function search(q) {
-    page("検索結果", `<h1>検索結果</h1>${filterBar([["q", "検索する言葉（空白で区切ると絞り込み）", null, q.q]])}<div id="list"></div>`);
+    page("検索結果", `<h1>検索結果</h1>${filterBar([["q", "検索する言葉（空白で区切ると絞り込めます）", null, q.q]])}<div id="list"></div>`);
     const draw = () => {
       const ws = words(q.q), hits = find(q.q), menu = ws.length ? INDEX.filter(x => x[2] === "メニュー" && x[0].includes(kana(SAME[q.q] || q.q))) : [], of = k => hits.filter(h => h[0].k === k);
       const kinds = DOC_KINDS.filter(k => of(k).length).sort((a, b) => of(b)[0][1] - of(a)[0][1]), now = kinds.includes(q.k) ? q.k : "";
-      $("#list").innerHTML = !ws.length ? "<p>検索する言葉を入力してください。</p>" : !hits.length && !menu.length ? "<p>見つかりませんでした。短い言葉や、別の言い方で検索してください。</p>" : `<div class="chips" role="group" aria-label="種類">${[["", "すべて", hits.length], ...kinds.map(k => [k, k, of(k).length])].map(([v, l, n]) => `<button type="button" data-kind="${v}" aria-pressed="${v === now}">${l}（${n}）</button>`).join("")}</div>
+      $("#list").innerHTML = !ws.length ? "<p>検索する言葉を入力してください。</p>" : !hits.length && !menu.length ? "<p>見つかりませんでした。短い言葉や別の言い方で検索してください。</p>" : `<div class="chips" role="group" aria-label="種類">${[["", "すべて", hits.length], ...kinds.map(k => [k, k, of(k).length])].map(([v, l, n]) => `<button type="button" data-kind="${v}" aria-pressed="${v === now}">${l}（${n}）</button>`).join("")}</div>
 ${menu.length && !now ? `<p class="more chips">${menu.map(x => `<a href="${x[3]}">${esc(x[1])}</a>`).join("")}</p>` : ""}${(now ? [now] : kinds).map(k => { const l = of(k), cut = now ? l : l.slice(0, 8); return `<h2>${k}<span class="small">　${l.length}件</span></h2><div class="hits">${cut.map(([d]) => `<a href="${d.h}">${d.m ? pic(d.m, 40, "") : ""}<span><b>${marked(d.t, ws)}</b><span>${snippet(d, ws)}</span></span></a>`).join("")}</div>${cut.length < l.length ? `<p class="more chips"><button type="button" data-kind="${k}">${k}の検索結果をすべて表示</button></p>` : ""}`; }).join("")}`;
       $$("[data-kind]", main).forEach(b => b.addEventListener("click", () => { q.k = b.dataset.kind; writeQuery("search", q); draw(); scrollTo(0, 0); }));
     };
