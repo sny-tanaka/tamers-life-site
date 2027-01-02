@@ -228,3 +228,4 @@ details > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
 .hits img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; flex: none; }
 mark { background: #f3d98b; color: inherit; }
 .filters label:only-child { flex: 1 1 100%; max-width: 480px; }
+.updates { padding-block: 6px; } .updates details + details { border-top: 1px solid var(--paper-deep); } .updates summary { padding: 8px 0; } .updates summary .small { margin-left: 12px; font-weight: 400; }

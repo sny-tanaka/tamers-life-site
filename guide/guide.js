@@ -121,6 +121,7 @@
       ["クリア後", [[`p/${enc("花根の迷宮")}`, "花根の迷宮", mi(250)], tip("trial", boss("ハクロウガ"))]],
     ];
     page("ホーム", `<section class="hero"><h1>攻略データベース</h1><p>上の検索欄に言葉を入れると、すべてのページから探せます。</p></section>
+<h2>アップデート情報</h2><div class="card updates">${window.GUIDE_UPDATES.map((u, i) => `<details${i || innerWidth <= 640 ? "" : " open"}><summary>Ver. ${u.v}<span class="small">${u.d}</span></summary>${ul(u.l)}</details>`).join("")}</div>
 ${MENU.map(([h, l]) => `<h2>${h}</h2><nav class="menu" aria-label="${h}">${l.map(tile).join("")}</nav>`).join("")}
 <h2>図鑑の達成状況</h2><div class="card"><p><b class="num">${n}</b> / 300種</p><div class="progress"><i style="width:${n / 3}%"></i></div>
 <p class="small">魔物一覧でチェックを付けた数です。</p><p class="more chips"><a href="#/monsters?have=no">未入手の魔物</a></p></div>`);
