@@ -48,7 +48,17 @@ bash tools/build-fonts.sh
 
 ## 攻略データベースを更新するとき
 
-`guide/` はここで直しません。ゲーム本体の `../tamers-life/comprehensive-guide/` を直して写します（手順はそのフォルダの README.md）。
+攻略データベースは、このリポジトリの `guide/` だけで管理します。
+
+| ファイル | 役割 |
+|---|---|
+| `guide/index.html`・`guide/guide.css`・`guide/guide.js` | 画面。1 ページで動き、`#/…` で行き先を分ける |
+| `guide/tips.js` | TIPS の文とアップデート情報（手で直す） |
+| `guide/data.js`・`guide/maps.js`・`guide/img/`・`guide/monster-icons/` | ゲーム本体の道具が作る（手で直さない） |
+
+ゲームの新しい版を配信したら、ゲーム本体の `../tamers-life/Tools/guide/` のスクリプトでデータと絵を作り直します（手順はそのフォルダの README.md。このフォルダに直接書き出します）。
+
+CSS・JS・データを直したら、`guide/index.html` と `guide/guide.js` の `?v=…` の日付を書き換えます。
 
 ## ゲームの素材を更新するとき
 
