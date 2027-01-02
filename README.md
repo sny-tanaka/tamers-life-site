@@ -53,6 +53,7 @@ bash tools/build-fonts.sh
 | ファイル | 役割 |
 |---|---|
 | `guide/index.html`・`guide/guide.css`・`guide/guide.js` | 画面。1 ページで動き、`#/…` で行き先を分ける |
+| `guide/favicon.png`・`guide/apple-touch-icon.png` | 攻略データベース専用のアイコン（ブラウザのタブ用・iPhone のホーム画面用）。ゲームや公式サイトと区別できるよう別の絵にしている |
 | `guide/tips.js` | TIPS の文とアップデート情報（手で直す） |
 | `guide/data.js`・`guide/maps.js`・`guide/img/`・`guide/monster-icons/` | ゲーム本体の道具が作る（手で直さない） |
 
