@@ -33,7 +33,7 @@
 
   /* ---------- リンクと部品 ---------- */
   const enc = encodeURIComponent;
-  const href = (k, n) => ({ m: () => `#/m/${M.get(n)?.i}`, i: () => `#/i/${enc(n)}`, p: () => `#/p/${enc(n)}`, b: () => `#/b/${enc(n)}`, q: () => `#/quests/${enc(n)}`, j: () => `#/j/${enc(n)}`, t: () => ({ boss: "#/bosses", requests: "#/quests/daily", hanane: `#/p/${enc("花根の迷宮")}` })[n] || `#/tips/${n}` }[k])();
+  const href = (k, n) => ({ m: () => `#/m/${M.get(n)?.i}`, i: () => `#/i/${enc(n)}`, p: () => `#/p/${enc(n)}`, b: () => `#/b/${enc(n)}`, q: () => `#/quests/${enc(n)}`, j: () => `#/j/${enc(n)}`, s: () => `#/s/${enc(n)}`, t: () => ({ boss: "#/bosses", requests: "#/quests/daily", hanane: `#/p/${enc("花根の迷宮")}` })[n] || `#/tips/${n}` }[k])();
   const link = (k, n, label) => `<a href="${href(k, n)}">${esc(label || (k === "q" ? `${Q.get(n).s}「${Q.get(n).t}」` : n))}</a>`;
   const rich = text => esc(text).replace(/\[\[(\w):([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, k, n, l) => link(k, n, l)).replace(/「(<a [^>]*>[^<]*「[^<]*」<\/a>)」/g, "$1");
   const richHtml = text => text.replace(/\[\[(\w):([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, k, n, l) => link(k, n, l));
@@ -106,13 +106,13 @@
   }
 
   /* ---------- ホーム ---------- */
-  const TABS = [["", "ホーム"], ["monsters", "魔物"], ["breed", "配合"], ["places", "マップ"], ["tips/jobs", "主人公"], ["items", "アイテム"], ["recipes", "レシピ"], ["bosses", "ボス"], ["quests", "縁の頼み"], ["tips", "TIPS"]];
+  const TABS = [["", "ホーム"], ["monsters", "魔物"], ["skills", "技"], ["breed", "配合"], ["places", "マップ"], ["tips/jobs", "主人公"], ["items", "アイテム"], ["recipes", "レシピ"], ["bosses", "ボス"], ["quests", "縁の頼み"], ["tips", "TIPS"]];
   function home() {
     const n = owned.size, icon = (x) => `<img src="${x}" alt="" loading="lazy">`, mi = i => `monster-icons/monster_${String(i).padStart(3, "0")}.png`;
     const tile = ([h, t, x]) => `<a href="#/${h}">${icon(x)}<b>${t}</b></a>`, boss = n => `img/boss/${n}.png`;
     const tip = (id, x) => [`tips/${id}`, T.get(id).t, x];
     const MENU = [
-      ["魔物", [["monsters", "魔物一覧", mi(1)], ["breed", "配合チャート", mi(291)], ["breed/table", "系統配合表", mi(61)]]],
+      ["魔物", [["monsters", "魔物一覧", mi(1)], ["skills", "技一覧", mi(97)], ["breed", "配合チャート", mi(291)], ["breed/table", "系統配合表", mi(61)]]],
       ["マップ・ボス", [["places", "マップ一覧", boss("ハナウララ")], ["bosses", "ボス一覧", boss("カカシオー")]]],
       ["主人公", [tip("jobs", "img/job/流れ者.png"), ["gear", "最強装備", boss("ツクモヨロイ")], tip("forge", mi(200))]],
       ["アイテム・レシピ", [["items", "アイテム一覧", mi(150)], ["recipes", "レシピ一覧", mi(120)]]],
@@ -120,7 +120,7 @@
       ["頼みごと・行事", [["quests", "縁の頼み一覧", mi(90)], tip("events", mi(135)), tip("dex", mi(210))]],
       ["クリア後", [[`p/${enc("花根の迷宮")}`, "花根の迷宮", mi(250)], tip("trial", boss("ハクロウガ"))]],
     ];
-    page("ホーム", `<section class="hero"><h1>攻略データベース</h1><p>魔物・アイテム・場所の名前で検索できます。</p></section>
+    page("ホーム", `<section class="hero"><h1>攻略データベース</h1><p>上の検索欄に言葉を入れると、すべてのページから探せます。</p></section>
 ${MENU.map(([h, l]) => `<h2>${h}</h2><nav class="menu" aria-label="${h}">${l.map(tile).join("")}</nav>`).join("")}
 <h2>図鑑の達成状況</h2><div class="card"><p><b class="num">${n}</b> / 300種</p><div class="progress"><i style="width:${n / 3}%"></i></div>
 <p class="small">魔物一覧でチェックを付けた数です。</p><p class="more chips"><a href="#/monsters?have=no">未入手の魔物</a></p></div>`);
@@ -134,15 +134,15 @@ ${MENU.map(([h, l]) => `<h2>${h}</h2><nav class="menu" aria-label="${h}">${l.map
   const allSkills = m => [...m.sk, ...(m.from ? M.get(m.from).sk : []), ...(G.familySkills[m.f[0]] || [])];
   const mcard = (m, extra) => `<div class="mcard${owned.has(m.i) ? " have" : ""}"><a href="#/m/${m.i}"><span class="no">${m.i}</span>${pic(m)}<b>${m.n}</b><span class="meta">${fams(m.f)}</span><span class="meta">${extra || ways(m).filter(w => w !== "hana" || !m.w.length).map(tag).join(" ")}</span></a><label class="have-box"><input type="checkbox" data-own="${m.i}"${owned.has(m.i) ? " checked" : ""} aria-label="${m.n}を仲間にした"></label></div>`;
   function monsters(q) {
-    page("魔物一覧", `<h1>魔物一覧</h1><p class="lead">魔物を選ぶと、入手方法や進化条件、能力が分かります。仲間にした魔物は右上の四角にチェックを付けて記録できます。</p>${filterBar([
+    page("魔物一覧", `<h1>魔物一覧</h1><p class="lead">魔物を選ぶと、入手方法や進化条件、能力が分かります。仲間にした魔物は右上の四角にチェックを付けて記録できます。覚えさせたい技が決まっているときは<a href="#/skills">技一覧</a>が便利です。</p>${filterBar([
       ["q", "名前", null, q.q], ["f", "系統", [["", "すべて"], ...F.map(f => [f, f])], q.f], ["way", "入手方法", [["", "すべて"], ["wild", "野生で出現"], ["evo", "進化"], ["breed", "配合"], ["only", "配合のみ"], ["hana", "花根の迷宮（クリア後）"]], q.way],
       ["ch", "野生で出る章", [["", "すべて"], ...CH.slice(0, 6).map(c => [c, c])], q.ch], ["have", "仲間にしたか", [["", "すべて"], ["no", "まだ"], ["yes", "仲間にした"]], q.have],
-      ["sort", "並べ替え", [["", "図鑑の番号順"], ...G.stats.map((s, i) => [i, s + "が高い順"])], q.sort], ["role", "役割", [["", "すべて"], ["heal", "回復の技を覚える"], ["phys", "物理が得意"], ["magic", "呪文が得意"], ["wall", "守りが高い"]], q.role], ["skill", "覚える技の名前", null, q.skill]])}<p class="count" id="count" aria-live="polite"></p><div class="mgrid" id="list"></div>`);
+      ["sort", "並べ替え", [["", "図鑑の番号順"], ...G.stats.map((s, i) => [i, s + "が高い順"])], q.sort], ["role", "役割", [["", "すべて"], ["heal", "回復の技を覚える"], ["phys", "物理が得意"], ["magic", "呪文が得意"], ["wall", "守りが高い"]], q.role], ["skill", "覚える技の名前・効果", null, q.skill]])}<p class="count" id="count" aria-live="polite"></p><div class="mgrid" id="list"></div>`);
     bindFilters("monsters", q, () => {
       const key = kana(q.q || ""), sk = kana(q.skill || ""), s = m => m.s, rank = i => [...G.monsters].sort((a, b) => b.s[i] - a.s[i]).slice(0, 75);
       const roleSet = { phys: 2, magic: 4, wall: 3 }[q.role] !== undefined ? new Set(rank({ phys: 2, magic: 4, wall: 3 }[q.role])) : null;
       let list = G.monsters.filter(m => (!key || kana(m.n).includes(key)) && (!q.f || m.f.includes(q.f)) && (!q.have || (q.have === "yes") === owned.has(m.i)) && (!q.ch || m.w.some(w => w[5] === q.ch))
-        && (!q.way || (q.way === "only" ? !m.w.length && !m.from && !m.h : ways(m).includes(q.way))) && (!roleSet || roleSet.has(m)) && (q.role !== "heal" || allSkills(m).some(x => G.skills[x]?.[1] === "回復")) && (!sk || allSkills(m).some(x => kana(x).includes(sk))));
+        && (!q.way || (q.way === "only" ? !m.w.length && !m.from && !m.h : ways(m).includes(q.way))) && (!roleSet || roleSet.has(m)) && (q.role !== "heal" || allSkills(m).some(x => G.skills[x]?.[1] === "回復")) && (!sk || allSkills(m).some(x => kana(x + G.skills[x][1] + G.skills[x][5]).includes(sk))));
       const sort = q.sort === undefined || q.sort === "" ? (q.role ? { heal: 5, phys: 2, magic: 4, wall: 3 }[q.role] : -1) : +q.sort;
       if (sort >= 0) list = [...list].sort((a, b) => s(b)[sort] - s(a)[sort]);
       $("#count").textContent = `${list.length}種${sort >= 0 ? `（${G.stats[sort]}はLv 99の値）` : ""}`;
@@ -151,7 +151,7 @@ ${MENU.map(([h, l]) => `<h2>${h}</h2><nav class="menu" aria-label="${h}">${l.map
   }
   const maxStat = G.stats.map((_, i) => Math.max(...G.monsters.map(m => m.s[i])));
   const sorted = G.stats.map((_, i) => G.monsters.map(m => m.s[i]).sort((a, b) => b - a));
-  const skillTable = names => table(["技", "系統", "対象", "#威力", "#MP", "効果"], names.filter(n => G.skills[n]).map(n => { const s = G.skills[n]; return [`<b>${n}</b>`, s[0] ? fam(s[0]) : "—", `${s[1]}・${s[2]}`, s[3] || "—", s[4], esc(s[5])]; }));
+  const skillTable = names => table(["技", "系統", "対象", "#威力", "#MP", "効果"], names.filter(n => G.skills[n]).map(n => { const s = G.skills[n]; return [`<b>${link("s", n)}</b>`, s[0] ? fam(s[0]) : "—", `${s[1]}・${s[2]}`, s[3] || "—", s[4], esc(s[5])]; }));
   function monster(id) {
     const m = MI.get(+id); if (!m) return home();
     const evos = G.monsters.filter(x => x.from === m.n), w = ways(m), used = G.named.filter(r => r[1] === m.n || r[2] === m.n);
@@ -179,6 +179,46 @@ ${evos.length ? `<h2>進化先</h2>${evos.map(e => `<div class="card way"><h3>${
   }
   const shortHow = n => { const h = G.items[n]?.h; if (!h) return G.groups[n] ? `${G.groups[n].map(x => item(x)).join("・")}のうちどれか` : esc(LOOSE[n] ? "どれでもよい" : "—"); return h.slice(0, 3).map(rich).join(" ／ ") + (h.length > 3 ? ` ほか${h.length - 3}件` : ""); };
 
+  /* ---------- 技 ---------- */
+  /** 技ごとに、覚える魔物（own）・共通で覚える系統（fam）・どの魔物も覚える（all）・主人公の職業（jobs）をまとめる */
+  const SK = new Map(Object.entries(G.skills).map(([n, s]) => [n, { n, f: s[0], k: s[1], t: s[2], p: s[3], mp: s[4], d: s[5], own: [], fam: "", jobs: [] }]));
+  G.monsters.forEach(m => m.sk.forEach(s => SK.get(s).own.push(m)));
+  F.forEach(f => G.familySkills[f].forEach(s => { SK.get(s).fam = f; }));
+  SK.forEach(s => { s.all = !s.own.length && !s.fam; });
+  G.jobs.forEach(j => j.sk.forEach(([lv, n, k, f, tg, p, mp, d]) => { if (!SK.has(n)) SK.set(n, { n, f, k, t: tg, p, mp, d, own: [], fam: "", jobs: [] }); SK.get(n).jobs.push([j.n, lv]); }));
+  const USE = [["", "すべて"], ["heal", "HP回復"], ["cure", "状態異常の治療"], ["revive", "復活"], ["物理", "物理攻撃"], ["呪文", "呪文攻撃"], ["ブレス", "ブレス攻撃"], ["バフ", "能力強化"], ["デバフ", "敵の弱体"], ["状態異常", "状態異常"], ["そのほか", "そのほか"]];
+  const useOf = (s, u) => !u || (u === "heal" ? s.k === "回復" && (s.p > 0 || /HPを/.test(s.d)) && !/^.*倒れた仲間に呼びかけ|祈りをささげ/.test(s.d) : u === "cure" ? s.k === "回復" && /治|目を覚まさせ|眠りから覚まし/.test(s.d) : u === "revive" ? /復活/.test(s.d) : s.k === u);
+  const early = s => s.own.length ? Math.min(...s.own.map(m => cost.get(m.n))) : s.jobs.length ? s.jobs[0][1] : 0;
+  /** その魔物を手に入れる、いちばん楽な方法を短く書く */
+  const getText = m => { const o = [...methods(m.n)].sort((a, b) => a.v - b.v)[0]; if (!o) return ""; if (o.k === "wild") { const w = wildText(m); return `${tag("wild")} ${link("p", w[0])}（${w[5]}）`; } if (o.k === "evo") return `${tag("evo")} ${ml(m.from)}から`; if (o.k === "hana") return `${tag("hana")} クリア後`; return `${tag("breed")} ${o.kids.map((k, i) => o.any[i] ? `${fam(o.any[i])}の系統` : ml(k)).join(" × ")}`; };
+  const learner = s => s.own.length ? s.own.map(m => `${ml(m.n)}<br><span class="small">${getText(m)}</span>`).join("<br>") : s.fam ? `${fam(s.fam)}の系統の魔物すべて` : s.all && !s.jobs.length ? "すべての魔物" : s.jobs.map(([j, lv]) => `${link("j", j)}（Lv ${lv}）`).join("・");
+  function skills(q) {
+    page("技一覧", `<h1>技一覧</h1><p class="lead">技の効果と、覚える魔物・職業をまとめました。技を選ぶと、覚える魔物の入手方法や、ほかの魔物に引き継ぐ方法が分かります。</p>
+<div class="chips" role="group" aria-label="技の種類">${USE.map(([v, l]) => `<button type="button" data-use="${v}" aria-pressed="${v === (q.u || "")}">${l}</button>`).join("")}</div>${filterBar([
+      ["q", "技の名前・効果・魔物", null, q.q], ["f", "技の系統", [["", "すべて"], ...F.map(f => [f, f]), ["none", "系統なし"]], q.f], ["t", "対象", [["", "すべて"], ["全体", "全体"], ["1", "1体"], ["自分", "自分"], ["ランダム", "ランダム"]], q.t],
+      ["who", "覚えるのは", [["", "魔物"], ["hero", "主人公"], ["all", "すべて"]], q.who], ["sort", "並べ替え", [["", "魔物が手に入りやすい順"], ["p", "威力・回復量が高い順"], ["mp", "消費MPが少ない順"]], q.sort]])}<p class="count" id="count" aria-live="polite"></p><div id="list"></div>`);
+    const draw = () => {
+      const key = kana(q.q || "");
+      const list = [...SK.values()].filter(s => useOf(s, q.u) && (!q.f || (q.f === "none" ? !s.f : s.f === q.f)) && (!q.t || s.t.includes(q.t)) && (q.who === "all" || (q.who === "hero") === s.jobs.length > 0) && (!key || kana(s.n + s.d + s.k + s.own.map(m => m.n).join()).includes(key)))
+        .sort((a, b) => (q.sort === "p" ? b.p - a.p : q.sort === "mp" ? a.mp - b.mp : 0) || early(a) - early(b));
+      $("#count").textContent = `${list.length}件`;
+      $("#list").innerHTML = list.length ? table(["技", q.who === "hero" ? "覚える職業" : "覚える魔物", "効果", "対象", "#威力", "#MP"], list.map(s => [`<b>${link("s", s.n)}</b>${s.f ? `<br><span class="small">${fam(s.f)}</span>` : ""}`, learner(s), esc(s.d), `${s.k}・${s.t}`, s.p || "—", s.mp])) : "<p>条件に合う技が見つかりません。</p>";
+    };
+    $$("[data-use]", main).forEach(b => b.addEventListener("click", () => { q.u = b.dataset.use; writeQuery("skills", q); $$("[data-use]", main).forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); }));
+    bindFilters("skills", q, draw);
+  }
+  function skill(n) {
+    const s = SK.get(n); if (!s) return skills({});
+    const evos = s.own.flatMap(m => G.monsters.filter(e => e.from === m.n)), same = [...SK.values()].filter(x => x !== s && x.k === s.k && x.t === s.t && !x.jobs.length === !s.jobs.length && (s.k === "回復" || x.f === s.f)).sort((a, b) => early(a) - early(b));
+    const way = m => `<div class="card way"><h3>${ml(m.n)}</h3><p>${getText(m)}</p><p class="more chips"><a href="#/m/${m.i}">入手方法の詳細</a>${sources.get(m.n).length || m.from ? `<a href="#/breed/${m.i}">配合チャート</a>` : ""}</p></div>`;
+    const kids = s.own.map(m => { const l = G.named.filter(r => r[1] === m.n || r[2] === m.n), a = F.indexOf(m.f[0]);
+      return `<h3>${m.n}を材料にする配合</h3>${l.length ? ul(l.map(([c, x, y]) => `${mat(x)} × ${mat(y)} → ${ml(c)}`)) : ""}<details class="more"><summary>そのほかの相手と配合したとき</summary>${table(["もう1体の系統", "1体目が" + m.n, "2体目が" + m.n], F.map((f, i) => [fam(f), ml(G.table[a][i]), ml(G.table[i][a])]))}</details>`; }).join("");
+    page(n, `${crumb("skills", "技一覧")}<h1>${n}</h1><p class="facts"><span>${s.k}</span><span>${s.f ? fam(s.f) + "の系統" : "系統なし"}</span><span>対象 ${s.t}</span>${s.p ? `<span>${s.k === "回復" ? "回復の強さ" : "威力"} ${fmt(s.p)}</span>` : ""}<span>MP ${s.mp}</span></p><div class="card" style="margin-top:14px"><p>${esc(s.d)}</p></div>
+${s.jobs.length ? `<h2>覚える職業</h2><div class="card">${ul(s.jobs.map(([j, lv]) => `${link("j", j)}: Lv ${lv}`))}<p class="small">一度覚えた技は、ほかの職業に変えても使えます。</p></div>` : `<h2>覚える魔物</h2>${s.own.length ? s.own.map(way).join("") + (evos.length ? `<p>進化した${evos.map(e => ml(e.n)).join("・")}も覚えられます。</p>` : "") : `<div class="card"><p>${s.fam ? `${fam(s.fam)}の系統の魔物は、どれも覚えられます。系統を2つ持つ魔物は、先に書かれているほうの系統で決まります。` : "どの魔物も覚えられます。"}スキルボードの${s.fam ? "系統のエリア" : "中央のエリア"}にあります。</p>${s.fam ? `<p class="more chips"><a href="#/monsters?f=${enc(s.fam)}">${s.fam}の系統の魔物</a></p>` : ""}</div>`}`}
+${s.own.length ? `<h2>ほかの魔物に引き継ぐ方法</h2><div class="card"><ol class="steps"><li>${s.own.map(m => ml(m.n)).join("か")}を仲間にします。</li><li>覚えさせたい魔物と配合します。夏の章をクリアすると配合できます。</li><li>候補から「親と同じ種族」を選ぶと、覚えさせたい魔物の種族のまま、この技も覚えられるようになります。進化した魔物は進化前の種族に戻ります。配合でしか生まれない特別な魔物は選べません。</li><li>生まれた魔物を育て、スキルボードで「${n}」のパネルを開けます。</li></ol><p class="small">技はその子や孫にも引き継げます。詳しくは${link("t", "breed", "配合・進化の仕様")}をご覧ください。</p></div>${kids}` : ""}
+${same.length ? `<h2>似た技</h2>${table(["技", s.jobs.length ? "覚える職業" : "覚える魔物", "効果", "#威力", "#MP"], same.slice(0, 12).map(x => [`<b>${link("s", x.n)}</b>`, learner(x), esc(x.d), x.p || "—", x.mp]))}` : ""}`);
+  }
+
   /* ---------- 配合チャート ---------- */
   let chosen = {}, chartGoal = 0;
   const breedTabs = now => `<div class="chips" style="margin:10px 0 16px">${[["breed", "配合チャート"], ["breed/table", "系統配合表"], ["tips/breed", "配合・進化の仕様"]].map(([h, l]) => `<a href="#/${h}"${now === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</div>`;
@@ -191,14 +231,17 @@ ${evos.length ? `<h2>進化先</h2>${evos.map(e => `<div class="card way"><h3>${
       $("#list").innerHTML = list.map(m => mcard(m).replace(`#/m/${m.i}"`, `#/breed/${m.i}"`)).join("") || "<p>条件に合う魔物が見つかりません。</p>";
     });
   }
+  /** チャートに出てくる魔物の技。親の技は、子もスキルボードで覚えられる */
+  const heir = kin => { const l = [...kin].flatMap(n => M.get(n).sk.map(s => [s, n])).sort((a, b) => (SK.get(b[0]).k === "回復") - (SK.get(a[0]).k === "回復"));
+    return l.length ? `<details class="more"><summary>この作り方で覚えられる技（${l.length}）</summary><p class="small">材料にした魔物の技も、生まれた魔物のスキルボードで覚えられます。別の魔物で代用すると、その魔物の技に変わります。</p>${table(["技", "もとの魔物", "種類", "効果"], l.map(([s, n]) => [`<b>${link("s", s)}</b>`, ml(n), SK.get(s).k, esc(SK.get(s).d)]))}</details>` : ""; };
   function chart(id) {
     const m = MI.get(+id); if (!m) return breed({});
     if (chartGoal !== m.i) { chosen = {}; chartGoal = m.i; }
-    const need = new Map(); let breeds = 0, evos = 0;
+    const need = new Map(), kin = new Set(); let breeds = 0, evos = 0;
     const node = (name, path, anyFam, trail) => {
       const x = M.get(name), list = methods(name).filter(o => !o.kids || !o.kids.some(k => trail.includes(k))), i = Math.min(chosen[path] || 0, list.length - 1), o = list[i];
       if (!o) return `<div class="node">${pic(x, 46, "")}<div class="nm">${link("m", name)}</div></div>`;
-      if (o.k === "breed") breeds++; if (o.k === "evo") evos++;
+      kin.add(name); if (x.from) kin.add(x.from); if (o.k === "breed") breeds++; if (o.k === "evo") evos++;
       if (!o.kids) need.set(name, (need.get(name) || 0) + 1);
       let how = "";
       if (o.k === "wild") { const w = wildText(x); how = `${link("p", w[0])}${w[1] === "野原" ? "" : " " + w[1]}・Lv ${w[2] === w[3] ? w[2] : `${w[2]}〜${w[3]}`}・${w[4]}`; }
@@ -211,7 +254,7 @@ ${evos.length ? `<h2>進化先</h2>${evos.map(e => `<div class="card way"><h3>${
     };
     const tree = node(m.n, "0", null, []);
     page(`${m.n}の配合チャート`, `${crumb("breed", "配合チャート")}<h1>${m.n}の配合チャート</h1><p class="lead">手間の少ない作り方を表示しています。選択欄がある魔物は、別の入手方法に切り替えられます。</p>
-<div class="card"><p><b>配合 ${breeds}回・進化 ${evos}回</b></p><p>最初に用意する魔物: <span class="mlist">${[...need].map(([n, c]) => ml(n) + (c > 1 ? `×${c}` : "")).join(" ")}</span></p></div><div class="chart more">${tree}</div>
+<div class="card"><p><b>配合 ${breeds}回・進化 ${evos}回</b></p><p>最初に用意する魔物: <span class="mlist">${[...need].map(([n, c]) => ml(n) + (c > 1 ? `×${c}` : "")).join(" ")}</span></p></div><div class="chart more">${tree}</div>${heir(kin)}
 <p class="small">「どれでもOK」と表示された魔物は、同じ系統の別の魔物でも代わりになります。ただし、特定の組み合わせに当てはまる2体だと、別の魔物が生まれます。</p><p class="more chips"><a href="#/m/${m.i}">${m.n}の詳細</a></p>`);
     $$("[data-path]", main).forEach(el => el.addEventListener("change", () => { const path = el.dataset.path, x = $(".chart").scrollLeft; chosen[path] = +el.value; chart(id); $(".chart").scrollLeft = x; $(`[data-path="${path}"]`)?.focus({ preventScroll: true }); }));
   }
@@ -239,7 +282,7 @@ ${PLACE_TIPS.filter(t => t.place === n).map(t => tipBody(t)).join("")}
 ${Object.keys(chestRows).length ? `<h2>宝箱</h2>${table(["場所", "中身"], Object.entries(chestRows).map(([a, l]) => [esc(a), l.join("・")]))}` : ""}
 ${p.g.length ? `<h2>光る所の素材</h2><div class="card">${ul(p.g.map(([i, f]) => item(i) + (f ? `（${f}）` : "")))}</div>` : ""}
 ${quests.length ? `<h2>関連する縁の頼み</h2>${ul(quests.map(q => link("q", q.id)))}` : ""}`);
-    loadMaps(() => location.hash === `#/p/${enc(n)}` && drawMaps(n));
+    loadMaps(() => location.hash.split("?")[0] === `#/p/${enc(n)}` && drawMaps(n));
   }
   let mapState = 0;
   function loadMaps(done) {
@@ -287,7 +330,7 @@ ${quests.length ? `<h2>関連する縁の頼み</h2>${ul(quests.map(q => link("q
     page(n, `${crumb("tips/jobs", "職業一覧")}<div class="mhead"><img class="pic" src="img/job/${enc(n)}.png" alt=""><div><h1>${n}</h1><p class="facts"><span>${j.k}</span></p></div></div>
 <div class="card" style="margin-top:14px">${ul([`就く条件: ${esc(j.o)}`, `特徴: ${esc(j.e)}`, `使える装備: ${[...j.w, ...j.a].map(k => `<a href="#/gear?k=${enc(k)}">${k}</a>`).join("・")}`, next.length ? `この職業から目指せる上級の職業: ${next.map(x => link("j", x.n)).join("・")}` : ""].filter(Boolean))}</div>
 <h2>能力（Lv 99）</h2><div class="card">${j.s.map((v, i) => `<div class="stat"><span>${G.stats[i]}</span><span class="track"><i style="width:${v / top[i] * 100}%"></i></span><b>${fmt(v)}</b><small>${G.jobs.filter(x => x.s[i] > v).length + 1}位</small></div>`).join("")}<p class="small more">棒の長さは最も高い職業と比べた割合です。装備、スキルボード、料理で上がる分は含みません。</p></div>
-<h2>覚える技</h2>${table(["技", "#Lv", "系統", "対象", "#威力", "#MP", "効果"], j.sk.map(s => [`<b>${s[1]}</b>`, s[0], s[3] ? fam(s[3]) : "—", `${s[2]}・${s[4]}`, s[5] || "—", s[6], esc(s[7])]))}`);
+<h2>覚える技</h2>${table(["技", "#Lv", "系統", "対象", "#威力", "#MP", "効果"], j.sk.map(s => [`<b>${link("s", s[1])}</b>`, s[0], s[3] ? fam(s[3]) : "—", `${s[2]}・${s[4]}`, s[5] || "—", s[6], esc(s[7])]))}`);
   }
   function gear(q) {
     const k = q.k || "剣", now = q.t || "";
@@ -394,16 +437,63 @@ ${b.re.length ? `<h2>クリア後の再戦</h2>${table(["戦い", "Lv", "手に�
   function tip(id) { const t = T.get(id); if (!t) return tips(); page(t.t, t.hero ? `<h1>${t.t}</h1>${heroTabs(`tips/${id}`)}${tipBody(t)}` : `${crumb("tips", "TIPS")}<h1>${t.t}</h1>${tipBody(t)}`); }
 
   /* ---------- 検索 ---------- */
-  const INDEX = [...[["魔物一覧", "monsters"], ["配合チャート", "breed"], ["系統配合表", "breed/table"], ["マップ一覧・地図", "places"], ["最強装備", "gear"], ["武器・服・お守りの一覧", "gear"], ["レシピ一覧（料理・細工物）", "recipes"], ["アイテム一覧（素材・道具）", "items"], ["ボス一覧", "bosses"], ["縁の頼み一覧", "quests"], ["日替わりの頼みごと", "quests/daily"], ["進化する魔物の一覧", "monsters?way=evo"]].map(([t, h]) => [t, "メニュー", "#/" + h]), ...G.monsters.map(m => [m.n, "魔物", href("m", m.n), m]), ...G.places.map(p => [p.n, "場所", href("p", p.n)]), ...G.bosses.map(b => [b.n, "ボス", href("b", b.n)]), ...G.jobs.map(j => [j.n, "職業", href("j", j.n)]), ...Object.values(G.items).map(i => [i.n, i.k, href("i", i.n)]), ...G.quests.map(q => [q.t, "縁の頼み", href("q", q.id)]), ...TIPS.map(t => [t.t, "TIPS", `#/tips/${t.id}`])].map(x => [kana(x[0]), ...x]);
+  /** 読む文の形にそろえる。文字の数は変えない（見つけた位置を、もとの文にそのまま使う） */
+  const fold = s => s.toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96)).replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248).toLowerCase());
+  const SAME = { "蘇生": "復活", "生き返": "復活", "合成": "配合", "お金稼ぎ": "金策", "レベリング": "レベル上げ", "経験値稼ぎ": "レベル上げ", "図鑑報酬": "ごほうび" };
+  const plain = s => String(s || "").replace(/\[\[\w:([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, n, l) => l || n);
+  let docs = null;
+  const DOC_KINDS = ["魔物", "技", "アイテム", "場所", "ボス", "職業", "縁の頼み", "TIPS"];
+  /** すべてのページの文を集める。最初に検索したときに1回だけ作る */
+  function allDocs() {
+    if (docs) return docs;
+    const list = [], add = (k, t, h, parts, m) => list.push({ k, t, h, x: parts.filter(Boolean).map(plain).join("。").replace(/。{2,}/g, "。"), m }), names = l => l.map(([n, c]) => n + (c > 1 ? `×${c}` : "")).join("・");
+    G.monsters.forEach(m => add("魔物", m.n, href("m", m.n), [`${m.f.join("・")}の系統`, m.w.length && "野生: " + [...new Set(m.w.map(w => `${w[0]}（${w[5]}）`))].join("・"), m.from && `${m.from}から進化: ${m.ev.t}`, (namedOf.get(m.n) || []).length && "配合: " + namedOf.get(m.n).map(([a, b]) => `${a}×${b}`).join("・"), m.sk.length && "技: " + m.sk.map(s => `${s}（${G.skills[s][1]}）`).join("・"), `好物: ${m.fav}`, `落とし物: ${m.d}・${m.rd}`, m.jobs.length && `得意な持ち場: ${m.jobs.map(j => j[0]).join("・")}`, m.t], m));
+    SK.forEach(s => add("技", s.n, href("s", s.n), [s.d, `${s.k}・${s.t}${s.f ? `・${s.f}の系統` : ""}`, s.own.length && "覚える魔物: " + s.own.map(m => m.n).join("・"), s.fam && `${s.fam}の系統の魔物が覚える`, s.jobs.length && "覚える職業: " + s.jobs.map(j => j[0]).join("・")]));
+    Object.values(G.items).forEach(i => { const r = R.get(i.n), g = GEAR.get(i.n); add("アイテム", i.n, href("i", i.n), [g ? g.k : i.k, r && r.e, g && statText(g), g && g.note, g && g.by && `${g.by}の珍しい落とし物から作る専用装備`, (i.d || g?.d), i.u, r ? `レシピ: ${r.h}` : (i.h || []).join("・"), r && `材料: ${names(r.m)}`, g && g.m.length && `素材: ${names(g.m)}`]); });
+    G.places.forEach(p => add("場所", p.n, href("p", p.n), [`${p.r}・${p.k}`, p.o, p.w.length && "出現: " + [...new Set(p.w.flatMap(w => w[3].map(x => x[0])))].join("・"), p.b.length && `ボス: ${p.b.join("・")}`, p.g.length && "素材: " + [...new Set(p.g.map(x => x[0]))].join("・"), p.c.length && "宝箱: " + [...new Set(p.c.map(x => x[1]))].join("・")]));
+    G.bosses.forEach(b => add("ボス", b.n, href("b", b.n), [`${b.c}・Lv ${b.lv}・${b.f.join("・")}の系統`, b.p, `弱点: ${F.filter((f, i) => b.x[i] < 2).join("・") || "なし"}`, `素材: ${b.d}`]));
+    G.jobs.forEach(j => add("職業", j.n, href("j", j.n), [j.k, j.e, j.o, `使える装備: ${[...j.w, ...j.a].join("・")}`]));
+    G.quests.forEach(q => add("縁の頼み", `${q.s}「${q.t}」`, href("q", q.id), [`依頼主: ${q.w}`, q.sum, q.st.join("。"), `お礼: ${q.r.map(String).join("・")}`]));
+    const tpl = document.createElement("template");
+    [...TIPS, ...PLACE_TIPS].forEach(t => {
+      tpl.innerHTML = tipBody(t); const title = t.t || t.place; let cur = { t: title, x: [] }; const secs = [cur];
+      [...tpl.content.children].forEach(el => { if (el.tagName === "H2") { cur = { t: el.textContent, at: el.textContent, x: [] }; secs.push(cur); } else { $$("td, th, li, p, h3", el).forEach(x => x.append(" ")); cur.x.push(el.textContent.replace(/\s+/g, " ").trim()); } });
+      secs.filter(s => s.x.some(Boolean)).forEach(s => add("TIPS", s.at ? `${title}｜${s.t}` : title, `${t.place ? href("p", t.place) : `#/tips/${t.id}`}${s.at ? `?at=${enc(s.at)}` : ""}`, s.x));
+    });
+    list.forEach(d => { d.ft = fold(d.t); d.fx = fold(d.x); });
+    return docs = list;
+  }
+  const words = s => String(s || "").trim().split(/\s+/).filter(Boolean).map(w => fold(SAME[w] || w));
+  function find(text) {
+    const ws = words(text); if (!ws.length) return [];
+    const whole = ws.join("");
+    return allDocs().filter(d => ws.every(w => d.ft.includes(w) || d.fx.includes(w))).map(d => [d, d.ft === whole ? 4 : d.ft.startsWith(ws[0]) ? 3 : ws.every(w => d.ft.includes(w)) ? 2 : ws.some(w => d.ft.includes(w)) ? 1 : 0]).sort((a, b) => b[1] - a[1]);
+  }
+  const marked = (s, ws) => { const f = fold(s); let out = "", i = 0; while (i < s.length) { const w = ws.find(w => f.startsWith(w, i)); if (w) { out += `<mark>${esc(s.slice(i, i + w.length))}</mark>`; i += w.length; } else out += esc(s[i++]); } return out; };
+  const snippet = (d, ws) => { const at = Math.min(...ws.map(w => d.fx.indexOf(w)).filter(i => i >= 0)), from = at === Infinity ? 0 : Math.max(0, at - 24); return (from ? "…" : "") + marked(d.x.slice(from, from + 90), ws) + (from + 90 < d.x.length ? "…" : ""); };
+  function search(q) {
+    page("検索結果", `<h1>検索結果</h1>${filterBar([["q", "検索する言葉（空白で区切ると絞り込み）", null, q.q]])}<div id="list"></div>`);
+    const draw = () => {
+      const ws = words(q.q), hits = find(q.q), menu = ws.length ? INDEX.filter(x => x[2] === "メニュー" && x[0].includes(kana(SAME[q.q] || q.q))) : [], of = k => hits.filter(h => h[0].k === k);
+      const kinds = DOC_KINDS.filter(k => of(k).length).sort((a, b) => of(b)[0][1] - of(a)[0][1]), now = kinds.includes(q.k) ? q.k : "";
+      $("#list").innerHTML = !ws.length ? "<p>検索する言葉を入力してください。</p>" : !hits.length && !menu.length ? "<p>見つかりませんでした。短い言葉や、別の言い方で検索してください。</p>" : `<div class="chips" role="group" aria-label="種類">${[["", "すべて", hits.length], ...kinds.map(k => [k, k, of(k).length])].map(([v, l, n]) => `<button type="button" data-kind="${v}" aria-pressed="${v === now}">${l}（${n}）</button>`).join("")}</div>
+${menu.length && !now ? `<p class="more chips">${menu.map(x => `<a href="${x[3]}">${esc(x[1])}</a>`).join("")}</p>` : ""}${(now ? [now] : kinds).map(k => { const l = of(k), cut = now ? l : l.slice(0, 8); return `<h2>${k}<span class="small">　${l.length}件</span></h2><div class="hits">${cut.map(([d]) => `<a href="${d.h}">${d.m ? pic(d.m, 40, "") : ""}<span><b>${marked(d.t, ws)}</b><span>${snippet(d, ws)}</span></span></a>`).join("")}</div>${cut.length < l.length ? `<p class="more chips"><button type="button" data-kind="${k}">${k}の検索結果をすべて表示</button></p>` : ""}`; }).join("")}`;
+      $$("[data-kind]", main).forEach(b => b.addEventListener("click", () => { q.k = b.dataset.kind; writeQuery("search", q); draw(); scrollTo(0, 0); }));
+    };
+    bindFilters("search", q, draw);
+  }
+  const INDEX = [...[["魔物一覧", "monsters"], ["技一覧", "skills"], ["回復の技の一覧", "skills?u=heal"], ["配合チャート", "breed"], ["系統配合表", "breed/table"], ["マップ一覧・地図", "places"], ["最強装備", "gear"], ["武器・服・お守りの一覧", "gear"], ["レシピ一覧（料理・細工物）", "recipes"], ["アイテム一覧（素材・道具）", "items"], ["ボス一覧", "bosses"], ["縁の頼み一覧", "quests"], ["日替わりの頼みごと", "quests/daily"], ["進化する魔物の一覧", "monsters?way=evo"]].map(([t, h]) => [t, "メニュー", "#/" + h]), ...G.monsters.map(m => [m.n, "魔物", href("m", m.n), m]), ...[...SK.keys()].map(n => [n, "技", href("s", n)]), ...G.places.map(p => [p.n, "場所", href("p", p.n)]), ...G.bosses.map(b => [b.n, "ボス", href("b", b.n)]), ...G.jobs.map(j => [j.n, "職業", href("j", j.n)]), ...Object.values(G.items).map(i => [i.n, i.k, href("i", i.n)]), ...G.quests.map(q => [q.t, "縁の頼み", href("q", q.id)]), ...TIPS.map(t => [t.t, "TIPS", `#/tips/${t.id}`])].map(x => [kana(x[0]), ...x]);
   const input = $("#search"), box = $("#suggest"); let pickAt = -1;
   const suggest = () => {
     const key = kana(input.value); pickAt = -1; if (!key) { box.hidden = true; return; }
     const hits = INDEX.filter(x => x[0].includes(key)).sort((a, b) => (b[0] === key) - (a[0] === key) || (b[2] === "メニュー") - (a[2] === "メニュー") || b[0].startsWith(key) - a[0].startsWith(key) || a[0].length - b[0].length).slice(0, 24);
-    box.innerHTML = hits.map(x => `<a href="${x[3]}">${x[4] ? pic(x[4], 28, "") : ""}<span>${esc(x[1])}</span><small>${x[2]}</small></a>`).join("") || "<p>見つかりませんでした。別の言葉で検索してください。</p>"; box.hidden = false;
+    const n = find(input.value).length;
+    const top = n ? `<a class="full" href="#/search?q=${enc(input.value.trim())}"><span>「${esc(input.value.trim())}」を含むページをすべて表示</span><small>${n}件</small></a>` : "";
+    box.innerHTML = top + hits.map(x => `<a href="${x[3]}">${x[4] ? pic(x[4], 28, "") : ""}<span>${esc(x[1])}</span><small>${x[2]}</small></a>`).join("") || "<p>見つかりませんでした。別の言葉で検索してください。</p>"; box.hidden = false;
   };
   input.addEventListener("input", suggest); input.addEventListener("focus", suggest);
   input.addEventListener("keydown", e => { const l = $$("a", box); if (e.key === "Escape") { box.hidden = true; } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && l.length) { e.preventDefault(); pickAt = (pickAt + (e.key === "ArrowDown" ? 1 : -1) + l.length) % l.length; l.forEach((a, i) => a.classList.toggle("on", i === pickAt)); l[pickAt].scrollIntoView({ block: "nearest" }); } });
-  $("#search-form").addEventListener("submit", e => { e.preventDefault(); const l = $$("a", box); if (!l.length) return; location.hash = (l[pickAt] || l[0]).getAttribute("href"); closeSearch(); });
+  $("#search-form").addEventListener("submit", e => { e.preventDefault(); const l = $$("a", box), text = input.value.trim(); if (!text) return; location.hash = l[pickAt] ? l[pickAt].getAttribute("href") : `#/search?q=${enc(text)}`; closeSearch(); });
   const closeSearch = () => { box.hidden = true; input.value = ""; input.blur(); };
   document.addEventListener("click", e => { if (e.target.closest("#suggest a")) closeSearch(); else if (!e.target.closest("#search-form")) box.hidden = true; });
   document.addEventListener("change", e => { const id = e.target.dataset?.own; if (!id) return; setOwned(+id, e.target.checked); e.target.closest(".mcard")?.classList.toggle("have", e.target.checked); });
@@ -416,12 +506,13 @@ ${b.re.length ? `<h2>クリア後の再戦</h2>${table(["戦い", "Lv", "手に�
     const raw = location.hash.replace(/^#\/?/, ""), [path, query = ""] = raw.split("?"), q = Object.fromEntries(new URLSearchParams(query));
     let parts; try { parts = path.split("/").map(decodeURIComponent); } catch { parts = [""]; }
     const [a, b] = parts;
-    const view = { "": home, monsters: () => monsters(q), m: () => monster(b), breed: () => b === "table" ? grid() : b ? chart(b) : breed(q), places, p: () => place(b), gear: () => gear(q), recipes: () => recipes(q), items: () => items(q), i: () => itemPage(b), bosses, b: () => boss(b), j: () => job(b), quests: () => quests(b), tips: () => b ? tip(b) : tips() }[a] || home;
+    const view = { "": home, monsters: () => monsters(q), m: () => monster(b), breed: () => b === "table" ? grid() : b ? chart(b) : breed(q), places, p: () => place(b), gear: () => gear(q), recipes: () => recipes(q), items: () => items(q), i: () => itemPage(b), bosses, b: () => boss(b), j: () => job(b), skills: () => skills(q), s: () => skill(b), search: () => search(q), quests: () => quests(b), tips: () => b ? tip(b) : tips() }[a] || home;
     now = raw; view();
-    const tab = { m: "monsters", p: "places", b: "bosses", gear: "tips/jobs", j: "tips/jobs", tips: T.get(b)?.hero ? "tips/jobs" : "tips", i: GEAR.has(b) ? "tips/jobs" : R.has(b) ? "recipes" : "items" }[a] || a || "";
+    const tab = { m: "monsters", s: "skills", p: "places", b: "bosses", gear: "tips/jobs", j: "tips/jobs", tips: T.get(b)?.hero ? "tips/jobs" : "tips", i: GEAR.has(b) ? "tips/jobs" : R.has(b) ? "recipes" : "items" }[a] || a || "";
     $("#tabs").innerHTML = TABS.map(([h, l]) => `<a href="#/${h}"${h === tab ? ' aria-current="page"' : ""}>${l}</a>`).join("");
     const cur = $("#tabs [aria-current]"); if (cur) $("#tabs").scrollLeft = cur.offsetLeft - $("#tabs").clientWidth / 2 + cur.clientWidth / 2;
     if (!(a === "quests" && b)) scrollTo(0, back ? scrolls.get(raw) || 0 : 0);
+    if (q.at && !scrolls.has(raw)) $$("#main h2").find(x => x.textContent === q.at)?.scrollIntoView();
     back = false;
   }
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
