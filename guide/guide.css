@@ -228,4 +228,10 @@ details > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
 .hits img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; flex: none; }
 mark { background: #f3d98b; color: inherit; }
 .filters label:only-child { flex: 1 1 100%; max-width: 480px; }
-.updates { padding-block: 6px; } .updates details + details { border-top: 1px solid var(--paper-deep); } .updates summary { padding: 8px 0; } .updates summary .small { margin-left: 12px; font-weight: 400; }
+.updates { padding-block: 6px; } .updates details + details { border-top: 1px solid var(--paper-deep); }
+.updates summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; } .updates summary::-webkit-details-marker { display: none; }
+.updates summary::before { content: "▶"; font-size: 11px; } .updates details[open] summary::before { content: "▼"; }
+.updates summary .small { font-weight: 400; } .updates .stores { display: inline-flex; gap: 10px; margin-left: auto; }
+.updates h3 { margin: 12px 0 4px; } .released { margin: 0 0 14px; max-width: 420px; }
+.released div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--paper-deep); } .released dt { display: flex; align-items: center; gap: 8px; } .released dd { margin: 0; } .released .wait { color: var(--muted); }
+.store { width: 20px; height: 20px; fill: currentColor; flex: none; }
