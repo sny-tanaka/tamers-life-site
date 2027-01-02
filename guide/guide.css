@@ -234,4 +234,6 @@ mark { background: #f3d98b; color: inherit; }
 .updates summary .small { font-weight: 400; } .updates .stores { display: inline-flex; gap: 10px; margin-left: auto; }
 .updates h3 { margin: 12px 0 4px; } .released { margin: 0 0 14px; max-width: 420px; }
 .released div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--paper-deep); } .released dt { display: flex; align-items: center; gap: 8px; } .released dd { margin: 0; } .released .wait { color: var(--muted); }
-.store { width: 20px; height: 20px; fill: currentColor; flex: none; }
+.store { width: 22px; height: 22px; fill: currentColor; flex: none; }
+.updates summary b, .updates summary .small { white-space: nowrap; }
+@media (max-width: 640px) { .updates summary { gap: 8px; } .updates .stores { gap: 6px; } .updates .stores .store { width: 20px; height: 20px; } .updates summary .small { font-size: 12px; } }
